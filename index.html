@@ -37,6 +37,7 @@
 #movieTime{font-size:12px;color:var(--lime)}
 #exitMovie{font-size:24px;padding:0;width:44px}
 @media(max-height:550px){#stage{min-height:540px}}
+#places input{margin:5px 0}#places label{display:block;margin-top:8px;color:#bbcbc7}#saved button{display:block;width:100%;margin-top:6px;text-align:left}.trip-row .sub{display:block;line-height:1.55}.trip-row .km{font-size:13px}.trip-row{gap:8px}#fixAge{font-size:12px;margin:8px 0;color:#c3e596}
 </style>
 </head>
 <body>
@@ -48,7 +49,7 @@
 <button class="primary" id="launch" disabled>▶ Animate trip</button><div class="dashboard-grid">
 <div class="card hero">
 <div class="ride-head"><div><div class="eyebrow" id="speedLabel">Last known speed</div><div class="sub" id="rideDate">No ride loaded</div></div><span class="pill" id="rideBadge">GPS</span></div>
-<div id="instrument" hidden><canvas id="dial"></canvas></div><div class="speed-row"><div><span id="speed" class="speed-large">—</span><span class="speed-unit">km/h</span><p class="sub" id="speedHint">Waiting for recorded fixes</p></div><div class="gauge"><svg viewBox="0 0 120 95" aria-hidden="true"><path d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#394949" stroke-width="9" stroke-linecap="round" pathLength="100"/><path id="gaugeFill" d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#b9ed79" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text x="13" y="90" fill="#96a9a8" font-size="9">0</text><text x="94" y="90" fill="#96a9a8" font-size="9">120</text></svg><div class="gauge-label">GPS SPEED</div></div></div>
+<div id="instrument" hidden><div id="fixAge"></div><canvas id="dial"></canvas></div><div class="speed-row"><div><span id="speed" class="speed-large">—</span><span class="speed-unit">km/h</span><p class="sub" id="speedHint">Waiting for recorded fixes</p></div><div class="gauge"><svg viewBox="0 0 120 95" aria-hidden="true"><path d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#394949" stroke-width="9" stroke-linecap="round" pathLength="100"/><path id="gaugeFill" d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#b9ed79" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text x="13" y="90" fill="#96a9a8" font-size="9">0</text><text x="94" y="90" fill="#96a9a8" font-size="9">120</text></svg><div class="gauge-label">GPS SPEED</div></div></div>
 <div class="metrics"><div class="metric"><span>Distance</span><strong id="distance">—</strong></div><div class="metric"><span>Top speed</span><strong id="maximum">—</strong></div><div class="metric"><span>Ride time*</span><strong id="duration">—</strong></div><div class="metric"><span>Average speed</span><strong id="average">—</strong></div><div class="metric"><span>Satellites</span><strong id="satellites">—</strong></div><div class="metric"><span>GPS points</span><strong id="count">—</strong></div></div>
 </div>
 <div class="card map-card"><div class="map-top"><div><h2>Recorded route</h2><div class="sub" id="mapSub">Waiting for GPS data</div></div><button id="fit" class="small">Fit route</button><button id="openMap" class="small" disabled>Open point ↗</button></div><div class="map-shell"><canvas id="mapCanvas" aria-label="GPS route map"></canvas><div class="map-btn"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="follow" aria-label="Follow latest position" title="Follow position">◎</button></div><span id="tileStatus">Route grid</span><div id="scale"></div><span id="attribution" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><div id="readout"><span>km/h<b id="rs">—</b></span><span>Trip km<b id="rk">—</b></span><span>Elapsed<b id="rt">—</b></span><span>Satellites<b id="ra">—</b></span></div><div class="legend"><span><i class="swatch" style="background:var(--green)"></i>0–29 km/h</span><span><i class="swatch" style="background:var(--yellow)"></i>30–59 km/h</span><span><i class="swatch" style="background:var(--red)"></i>60+ km/h</span><span><i class="swatch" style="background:#889698"></i>Missing points</span></div></div>
@@ -61,7 +62,7 @@
 </section>
 <section id="trips" class="view" hidden><div id="dates"></div><div class="trip-heading"><h2>Trip history</h2><button class="small" id="reload">Refresh</button></div><input id="search" class="search" placeholder="Search date or time" type="search" autocomplete="off"><div class="sub" id="tripCount">No trips loaded</div><div id="tripList"></div></section>
 <section id="settings" class="view" hidden><div class="trip-heading"><h2>Settings</h2></div><div class="card form-card"><h2>Tracker connection</h2><p class="hint">Enter the deployment URL of your Google Apps Script and the separate dashboard read key. Your firmware write token is not needed.</p><label class="field" for="endpoint">Apps Script web app URL</label><input id="endpoint" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" spellcheck="false"><label class="field" for="readKey">Dashboard read key</label><input id="readKey" type="password" placeholder="Paste your read-only key" autocapitalize="off" autocomplete="off" spellcheck="false"><label class="check"><input id="remember" type="checkbox">Remember connection on this device. Only enable on your own phone or computer.</label><button class="wide primary" id="save">Connect tracker</button><button class="wide ghost" id="disconnect">Disconnect & forget credentials</button><p class="hint" id="connectionMsg" role="status">Not connected.</p></div>
-<div class="card form-card"><h2>Map &amp; refresh</h2><label class="field" for="pollRate">Foreground update interval</label><select id="pollRate"><option value="4">4 seconds · live</option><option value="8">8 seconds</option><option value="15">15 seconds · lower data use</option><option value="30">30 seconds</option></select><label class="switch-row"><span>OpenStreetMap street map</span><input id="roads" type="checkbox" checked></label><p class="hint">Road tiles require internet and a hosted HTTPS page. The route remains visible if map tiles are unavailable. Map requests reveal the viewed area to OpenStreetMap. No GPS data is sent to GitHub by this app.</p><button class="wide ghost" id="demo">Preview sample ride</button></div><div class="card form-card"><h2>About live tracking</h2><p class="hint">Live means the server recently received a V4 GPS fix with a current recorded minute. If the bike or hotspot is off, the last known location remains visible. iOS may suspend background updates; reopen the app for fresh data. SD backfill appears as the tracker uploads it.</p><p class="hint">SP125 Ride Tracker · V4 dashboard</p></div></section>
+<div class="card form-card"><div id="places"><h2>Saved places</h2><p class="hint">Stored on this device. Import your private JSON file or add a place below. Tap a saved place to edit it.</p><label>Import places<input type="file" id="importPlaces" accept=".json,application/json"></label><div id="saved"></div><form id="placeForm"><label>Place name<input id="pname" required maxlength="36" placeholder="Home"></label><label>Latitude<input id="plat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="plon" type="number" step="any" min="-180" max="180" required></label><label>Radius in metres<input id="prad" type="number" min="1" max="100000" value="300" required></label><div class="actions"><button class="primary" id="placeSave">Add place</button><button type="button" id="newPlace">Clear</button><button type="button" id="delPlace" hidden>Delete</button></div></form><p class="hint" role="status" id="placeMsg"></p></div></div><div class="card form-card"><h2>Map &amp; refresh</h2><label class="field" for="pollRate">Foreground update interval</label><select id="pollRate"><option value="4">4 seconds · live</option><option value="8">8 seconds</option><option value="15">15 seconds · lower data use</option><option value="30">30 seconds</option></select><label class="switch-row"><span>OpenStreetMap street map</span><input id="roads" type="checkbox" checked></label><p class="hint">Road tiles require internet and a hosted HTTPS page. The route remains visible if map tiles are unavailable. Map requests reveal the viewed area to OpenStreetMap. No GPS data is sent to GitHub by this app.</p><button class="wide ghost" id="demo">Preview sample ride</button></div><div class="card form-card"><h2>About live tracking</h2><p class="hint">Live means the server recently received a V4 GPS fix with a current recorded minute. If the bike or hotspot is off, the last known location remains visible. iOS may suspend background updates; reopen the app for fresh data. SD backfill appears as the tracker uploads it.</p><p class="hint">SP125 Ride Tracker · V4 dashboard</p></div></section>
 </main>
 <nav class="nav"><div class="nav-inner"><button id="navLive" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>Live</button><button id="navTrips"><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>Trips</button><button id="navSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-2 1-3-.5-2 3 2 2v3l-2 2 2 3 3-.5 2 1 1 3h4l1-3 2-1 3 .5 2-3-2-2v-3l2-2-2-3-3 .5-2-1-1-3z"/></svg>Settings</button></div></nav>
 <dialog id="movie" aria-label="Trip animation"><div id="stage"><div class="movieHead"><b>Trip replay</b><span id="movieTime"></span><button id="exitMovie" aria-label="Close animation">×</button></div></div></dialog><script>
@@ -81,11 +82,46 @@ const band=s=>s<30?0:s<60?1:2;
 const chrono=s=>{const d=stamp(s);return d?d.epoch:0;};
 const shortDuration=s=>s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
 let view='live',target='latest',account=null,demo=false,index=[],cache=null,pts=[],stat=null,selected=0,follow=true,playing=null,request=null,timer=null,generation=0,live=null,serverTime=0,serverAt=0,lastSync=0,lastIndex=0,issue='',pollRate=4;
+let places=[],editing=-1,watch=false,pulseBusy=false,pulseAt=0;
+const placeKey='sp125-zones-v1';
+function validPlace(z){return z&&typeof z.name==='string'&&z.name.trim()&&z.name.length<=36&&Number.isFinite(z.lat)&&Math.abs(z.lat)<=90&&Number.isFinite(z.lon)&&Math.abs(z.lon)<=180&&Number.isInteger(z.radius)&&z.radius>0&&z.radius<=100000;}
+try{places=JSON.parse(localStorage.getItem(placeKey)||'[]').filter(validPlace)}catch{}
+function editPlace(i){
+ editing=i;const z=places[i]||{name:'',lat:'',lon:'',radius:300};
+ for(const [id,key] of [['pname','name'],['plat','lat'],['plon','lon'],['prad','radius']])$(id).value=z[key];
+ $('delPlace').hidden=i<0;set('placeSave',i<0?'Add place':'Save changes');
+}
+function showPlaces(){
+ $('saved').replaceChildren(...places.map((z,i)=>{const b=document.createElement('button');b.textContent=z.name+' · '+z.radius+' m';b.onclick=()=>editPlace(i);return b;}));
+}
+function savePlaces(list){
+ if(!list.every(validPlace)||new Set(list.map(z=>z.name.trim().toLowerCase())).size!==list.length){set('placeMsg','Check coordinates, radius and unique names.');return;}
+ try{localStorage.setItem(placeKey,JSON.stringify(list));}catch{set('placeMsg','Storage unavailable. Allow site storage to save places.');return;}
+ places=list;totals.clear();summary=null;showPlaces();editPlace(-1);set('placeMsg','Saved on this device. Trip labels will refresh.');
+}
+$('placeForm').onsubmit=e=>{e.preventDefault();const a=places.slice();a[editing<0?a.length:editing]={name:$('pname').value.trim(),lat:+$('plat').value,lon:+$('plon').value,radius:+$('prad').value};savePlaces(a);};
+$('newPlace').onclick=()=>editPlace(-1);
+$('delPlace').onclick=()=>{if(editing>=0&&confirm('Delete this saved place?'))savePlaces(places.filter((_,i)=>i!==editing));};
+$('importPlaces').onchange=async e=>{try{const a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||!a.length||!a.every(validPlace))throw Error();const list=places.slice();for(const z of a){const i=list.findIndex(v=>v.name.toLowerCase()===z.name.toLowerCase());if(i<0)list.push(z);else if(confirm('Replace '+z.name+'?'))list[i]=z;}savePlaces(list);}catch{set('placeMsg','Choose the private places JSON file.');}e.target.value='';};
+showPlaces();
+function zone(p){let best='',dist=Infinity;for(const z of places){const d=hav(p,z)*1000;if(d<=z.radius&&d<dist){dist=d;best=z.name;}}return best;}
+function describe(ps,km){
+ const first=ps[0],last=ps.at(-1),v={km,at:Date.now(),end:last?.clock||'—'};
+ if(!first||!places.length)return v;
+ const from=first.seq===1?zone(first):'',to=zone(last);
+ let a=0,b=ps.length-1;
+ if(from)while(a<ps.length&&zone(ps[a])===from)a++;
+ if(to)while(b>0&&zone(ps[b-1])===to)b--;
+ if(a===ps.length||from===to&&!from)return v;
+ v.title=(from||'Unknown')+' → '+(to||'Unknown');
+ v.cross=(from?'Left '+(ps[a].break?'~':'')+ps[a].clock:'')+(from&&to?' · ':'')+(to?'Entered '+(ps[b].break?'~':'')+ps[b].clock:'');
+ return v;
+}
 let replay=false,savedView,position=0,slots=[],pinched=false;let day='',autoOpen=true,anim=null,raf=0,summary=null,summaryTime=0;
 const totals=new Map();
 function today(){const d=new Date(Date.now()+19800000);return d.toISOString().slice(0,10).split('-').reverse().join('/');}
 function liveControls(){
- const active=isLive(),on=view==='live'&&active;
+ const active=isLive(),on=view==='live'&&!!account&&!!live;
  $('liveReturn').hidden=!active||on;$('closeLive').hidden=!on;
  $('status').hidden=active;
  $('instrument').hidden=!on;document.querySelector('.hero').classList.toggle('instrument',on);
@@ -103,11 +139,49 @@ function readout(p){
  g.textAlign='center';g.font='11px sans-serif';g.fillStyle='#cbd9d4';
  for(let i=0;i<=140;i+=20)g.fillText(i,(r-16)*Math.cos(angle(i)),(r-16)*Math.sin(angle(i))+4);
  g.save();g.rotate(angle(Math.min(140,v)));g.strokeStyle='#ff704e';g.lineWidth=3;g.beginPath();g.moveTo(39,0);g.lineTo(r+6,0);g.stroke();g.restore();
- g.fillStyle='white';g.font='bold 40px monospace';g.fillText(p?Math.round(v):'—',0,10);g.font='12px sans-serif';g.fillText('km/h',0,30);g.fillStyle='#b9ed79';g.font='bold 14px monospace';g.fillText('TRIP '+(p?p.km.toFixed(2):'—')+' km',0,68);g.restore();
+ g.fillStyle='white';g.font='bold 40px monospace';g.fillText(p?Math.round(v):'—',0,10);g.font='12px sans-serif';g.fillText('km/h',0,30);g.fillStyle='#b9ed79';g.font='bold 14px monospace';g.fillText('TRIP '+(p?p.km.toFixed(2):stat?stat.km.toFixed(2):'—')+' km',0,68);g.restore();
 }
 let partial=false, noticeState='';
 function serverNow(){return serverTime?serverTime+Math.max(0,Date.now()-serverAt):Date.now();}
-function isLive(){if(!navigator.onLine||!account||demo||!live||!lastSync||Date.now()-lastSync>30000||serverNow()-live.received>30000)return false;const p=point(live.packed,live.seq);if(!p)return false;const ist=new Date(serverNow()+19800000),m=ist.getUTCHours()*60+ist.getUTCMinutes();return Math.min((m-p.minute+1440)%1440,(p.minute-m+1440)%1440)<=2;}
+
+function isLive(){
+ if(!navigator.onLine||!account||demo||!live||!lastSync||serverNow()-live.received>16000)return false;
+ const p=point(live.packed,live.seq),d=stamp(live.stamp);if(!p||!d)return false;
+ const now=serverNow()+19800000,base=d.epoch+(live.seq-1)*1000;
+ const minute=Math.floor(base/86400000)*86400000+p.minute*60000;
+ const gps=minute+Math.round((base-minute)/86400000)*86400000;
+ const age=now-gps;
+ return age>=-5000&&age<76000;
+}
+function ingest(json){
+ if(json.now<serverTime)return;
+ serverTime=json.now;serverAt=lastSync=Date.now();
+ if(json.live&&(!live||json.live.received>=live.received))live=json.live;
+}
+function mergeFresh(){
+ if(replay||view!=='live'||!live||!isLive())return;
+ if(cache?.key!==live.key){if(!request)schedulePoll(0);return;}
+ const blocks=new Map();
+ for(const x of live.fixes||[live]){
+ const i=Math.floor((x.seq-1)/300),slot=(x.seq-1)%300;
+ if(!blocks.has(i))blocks.set(i,(cache.data[i]||'').split('|'));
+ blocks.get(i)[slot]=x.packed;
+ }
+ const changes=[];for(const [i,a] of blocks){const data=a.join('|');if(data!==cache.data[i])changes.push({i,h:'local'+live.received,data});}
+ if(changes.length)acceptTrip({key:cache.key,stamp:cache.stamp,total:Math.max(cache.total,Math.ceil(live.seq/300)),blocks:changes,more:partial});
+}
+async function pulse(){
+ if(!account||demo||replay||document.hidden||pulseBusy||view==='settings'||Date.now()-pulseAt<(view==='live'?pollRate*1000:5000))return;
+ const who=account,c=new AbortController(),timeout=setTimeout(()=>c.abort(),8500);pulseBusy=true;pulseAt=Date.now();
+ try{
+ const r=await fetch(who.url,{method:'POST',body:new URLSearchParams({action:'dashboard',readKey:who.key,trip:'none',pulse:'1',list:'0'}),credentials:'omit',signal:c.signal,referrerPolicy:'no-referrer'});
+ const j=await r.json();if(account!==who||!j.ok||replay)return;
+ ingest(j);if(watch&&isLive()&&view==='trips'){switchView('live');return;}
+ mergeFresh();renderStatus();renderSelection();schedule();
+ }catch{}finally{clearTimeout(timeout);pulseBusy=false;}
+}
+setInterval(pulse,500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulseAt=0;pulse();}});
 function durationStats(p,slots,date){
  let last=null,day=0,km=0,moving=0,stopped=0,max=0,sum=0,movingSum=0,counts=[0,0,0],elapsed=0;
  for(const x of p){if(last&&x.minute<last.minute-720)day++;x.absMinute=x.minute+day*1440;
@@ -136,7 +210,7 @@ function acceptTrip(t){
 function renderData(newTrip=false){
  const d=cache&&stamp(cache.stamp), p=pts[selected],last=pts.at(-1),s=stat;
  set('rideDate',d?d.date+' · '+d.clock.slice(0,5):'No ride loaded');set('mapSub',pts.length?fmt(pts.length,0)+' points'+(partial?' · syncing older data':''):'Waiting for GPS data');
- if(s&&pts.length){if(!partial)totals.set(cache.key,{km:s.km,at:Date.now()});metric('distance',fmt(s.km,2),'km');metric('maximum',fmt(s.max,0),'km/h');metric('duration',shortDuration(s.elapsed));metric('average',fmt(s.avg,0),'km/h');metric('count',fmt(pts.length,0));set('start',d?d.date+' '+d.clock:'—');set('end',last.clock);set('moving',duration(s.moving));set('stopped',duration(s.stopped));set('movingAvg',fmt(s.movingAvg,1)+' km/h');set('missing',fmt(s.missing,0)+(partial?' (syncing)':''));$('strip').replaceChildren(...s.counts.map((n,i)=>{const e=document.createElement('i');e.style.width=n/pts.length*100+'%';e.style.background=COLORS[i];return e;}));set('speedShare',s.counts.map((n,i)=>['Low','Medium','High'][i]+' '+Math.round(n/pts.length*100)+'%').join(' · '));}
+ if(s&&pts.length){if(!partial)totals.set(cache.key,describe(pts,s.km));metric('distance',fmt(s.km,2),'km');metric('maximum',fmt(s.max,0),'km/h');metric('duration',shortDuration(s.elapsed));metric('average',fmt(s.avg,0),'km/h');metric('count',fmt(pts.length,0));set('start',d?d.date+' '+d.clock:'—');set('end',last.clock);set('moving',duration(s.moving));set('stopped',duration(s.stopped));set('movingAvg',fmt(s.movingAvg,1)+' km/h');set('missing',fmt(s.missing,0)+(partial?' (syncing)':''));$('strip').replaceChildren(...s.counts.map((n,i)=>{const e=document.createElement('i');e.style.width=n/pts.length*100+'%';e.style.background=COLORS[i];return e;}));set('speedShare',s.counts.map((n,i)=>['Low','Medium','High'][i]+' '+Math.round(n/pts.length*100)+'%').join(' · '));}
  else{for(const id of ['distance','maximum','duration','average','count','start','end','moving','stopped','movingAvg','missing'])set(id,'—');$('strip').replaceChildren();set('speedShare','Speed distribution');}
  $('launch').disabled=pts.length<2||partial;for(const id of ['csv','gpx','openMap','play'])$(id).disabled=!pts.length;
  $('scrub').max=Math.max(0,pts.length-1);$('scrub').value=selected;
@@ -146,17 +220,20 @@ function renderData(newTrip=false){
 }
 function renderSelection(){liveControls();
  const p=anim||pts[selected],fresh=!replay&&isLive()&&view==='live'&&cache?.key===live?.key;
- let read=p;if(!replay&&!anim&&fresh&&selected===pts.length-1){const q=point(live.packed,live.seq);if(q&&(!p||q.seq>=p.seq))read={...p,...q,km:p?.km||0,t:p?.t||0};}
- readout(read);set('speedLabel',anim?'Replay speed':demo?'Sample speed':view==='history'||(p&&selected!==pts.length-1)?'Recorded speed':fresh?'Live speed':'Last known speed');
+ let read=p;if(!replay&&!anim&&fresh){const q=point(live.packed,live.seq);if(q)read={...q,km:stat?.km||0,t:stat?.elapsed||0};}
+ if(view==='live'&&account&&!replay){
+ set('fixAge',live?(isLive()?'GPS update':'Waiting for fresh GPS')+' · received '+Math.max(0,Math.floor((serverNow()-live.received)/1000))+'s ago · '+(point(live.packed,live.seq)?.clock||'—')+' IST':'Waiting for GPS');
+ if(!fresh&&live){readout(null);set('rk',stat?stat.km.toFixed(2):'—');}else readout(read);
+ }else readout(read);set('speedLabel',anim?'Replay speed':demo?'Sample speed':view==='history'||(p&&selected!==pts.length-1)?'Recorded speed':fresh?'Live speed':'Last known speed');
  set('speed',read?fmt(read.speed,0):'—');set('speedHint',read?(fresh&&selected===pts.length-1?'Latest GPS fix · ': 'Recorded GPS · ')+read.clock+' IST':'Waiting for recorded fixes');set('rideBadge',demo?'DEMO':fresh&&selected===pts.length-1?'LIVE':view==='history'?'HISTORY':'GPS');set('selectedTime',p?p.clock+' · '+p.seq:'—');metric('satellites',read?String(read.sat):'—');
- $('gaugeFill').setAttribute('stroke-dasharray',read?Math.min(100,read.speed/120*100)+' 100':'0 100');$('gaugeFill').setAttribute('stroke',read?COLORS[band(read.speed)]:'#b9ed79');set('coords',p?p.lat.toFixed(6)+', '+p.lon.toFixed(6):'—');
+ $('gaugeFill').setAttribute('stroke-dasharray',read?Math.min(100,read.speed/120*100)+' 100':'0 100');$('gaugeFill').setAttribute('stroke',read?COLORS[band(read.speed)]:'#b9ed79');const loc=fresh?read:p;set('coords',loc?loc.lat.toFixed(6)+', '+loc.lon.toFixed(6):'—');
  $('scrub').value=selected;set('sync',demo?'Demo':lastSync?Math.max(0,Math.floor((Date.now()-lastSync)/1000))+'s ago':'—');
  $('follow').classList.toggle('active',follow);
 }
 function renderStatus(){liveControls();
  let text='Not connected',cls='',message='';
  if(demo){text='Sample ride';message='Demo data — not your actual bike or live GPS. You can connect your tracker in Settings.';}
- else if(account){if(isLive()){text='Live tracking';cls='live';}else if(issue){text='Sync issue';cls='warn';message=issue;}else if(!lastSync){text='Connecting';cls='warn';message='Connecting to your Google Sheet…';}else{text='Last known';cls='warn';message='No recent GPS fix. Showing recorded data; bike may be off, offline, or waiting for GPS.';}}
+ else if(account){if(isLive()){text='Live tracking';cls='live';}else if(issue){text='Sync issue';cls='warn';message=issue;}else if(!lastSync){text='Connecting';cls='warn';message='Connecting to your Google Sheet…';}else{text='Last known';cls='warn';message='Waiting for GPS. Last recorded location shown. Speed is unavailable until fresh data arrives.';}}
  else{message=issue||'Connect your Google Sheets tracker to view your rides.';}
  $('status').className='status '+cls;set('statusText',text);const n=$('notice');n.hidden=!message;const state=message+'|'+!!account+'|'+demo;if(state===noticeState)return;noticeState=state;n.replaceChildren();
  if(message){n.append(document.createTextNode(message));if(!account&&!demo){for(const [label,action,styled] of [['Connect tracker',()=>switchView('settings'),'primary'],['Preview demo',startDemo,'ghost']]){const b=document.createElement('button');b.className='small '+styled;b.textContent=label;b.style.marginRight='7px';b.onclick=action;n.append(document.createElement('br'),b);}}}
@@ -274,7 +351,11 @@ function renderTripList(){
 
  const q=$('search').value.trim().toLowerCase(),sorted=index.slice().sort((a,b)=>chrono(b.stamp)-chrono(a.stamp));const root=$('tripList');root.replaceChildren();let lastDay='',group=null,n=0;
  for(const t of sorted){const d=stamp(t.stamp);if(!d||d.date!==day)continue;ordinal++;if(!(d.date+' '+d.clock+' '+t.stamp).toLowerCase().includes(q))continue;n++;if(d.date!==lastDay){lastDay=d.date;const h=document.createElement('div');h.className='day-label';h.textContent=d.date;root.append(h);group=document.createElement('div');group.className='card trip-group';root.append(group);}
- const b=document.createElement('button');b.className='trip-row';const ic=document.createElement('span');ic.className='trip-icon';ic.textContent='↗';const txt=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('span');name.textContent='Trip '+String(dayCount-ordinal+1)+' · '+d.clock.slice(0,5);sub.className='sub';sub.textContent=d.clock+' IST'+(isLive()&&t.key===live.key?' · Live':'');txt.append(name,sub);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';const km=document.createElement('span');km.className='km';const v=totals.get(t.key);km.textContent=v?v.km.toFixed(2)+' km':'Calculating…';b.append(ic,txt,km,arrow);b.onclick=()=>switchView('history',t.key);group.append(b);}
+ const b=document.createElement('button');b.className='trip-row';const ic=document.createElement('span');ic.className='trip-icon';ic.textContent='↗';const txt=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('span');name.textContent='Trip '+String(dayCount-ordinal+1)+' · '+d.clock.slice(0,5);sub.className='sub';sub.textContent=d.clock+' IST'+(isLive()&&t.key===live.key?' · Live':'');txt.append(name,sub);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';const km=document.createElement('span');km.className='km';const v=totals.get(t.key);const ongoing=isLive()&&live.key===t.key;
+ name.textContent=v?.title||('Trip '+String(dayCount-ordinal+1));
+ sub.textContent=d.clock.slice(0,5)+' – '+(ongoing?'Live':v?.end||'…')+' IST';
+ if(v?.cross){const z=document.createElement('span');z.className='sub';z.textContent=v.cross;txt.append(z);}
+ km.textContent=v?v.km.toFixed(2)+' km':'Calculating…';b.append(ic,txt,km,arrow);b.onclick=()=>switchView('history',t.key);group.append(b);}
  set('tripCount',n+' trips · '+(day||today()));if(!n){const el=document.createElement('div');el.className='card empty';el.textContent=index.length?'No trips for this date or search.':'No trips loaded yet. Connect your tracker or wait for the first upload.';root.append(el);}
 }
 function nextSummary(){
@@ -283,7 +364,7 @@ function nextSummary(){
  return candidates.find(t=>!totals.has(t.key))||candidates.find(t=>Date.now()-totals.get(t.key).at>(t.key===live?.key?4000:180000))||null;
 }
 function interrupt(){generation++;clearTimeout(timer);if(request){request.abort();request=null;}}
-function switchView(v,key){autoOpen=false;summary=null;stopPlay();view=v;target=v==='history'?key:v==='live'?'latest':'none';$('dash').hidden=!(v==='live'||v==='history');$('backbar').hidden=v!=='history';$('trips').hidden=v!=='trips';$('settings').hidden=v!=='settings';for(const [id,active] of [['navLive',v==='live'],['navTrips',v==='trips'||v==='history'],['navSettings',v==='settings']])$(id).classList.toggle('active',active);
+function switchView(v,key){watch=false;autoOpen=false;summary=null;stopPlay();view=v;target=v==='history'?key:v==='live'?'latest':'none';$('dash').hidden=!(v==='live'||v==='history');$('backbar').hidden=v!=='history';$('trips').hidden=v!=='trips';$('settings').hidden=v!=='settings';for(const [id,active] of [['navLive',v==='live'],['navTrips',v==='trips'||v==='history'],['navSettings',v==='settings']])$(id).classList.toggle('active',active);
  if(v==='trips'){lastIndex=0;renderTripList();}renderStatus();if(v==='live'||v==='history'){if(demo){loadDemoTrip(v==='history'?key:'demo1');}else{follow=v==='live';if(v==='history'&&cache?.key!==key||v==='live'&&cache&&target==='latest'&&(!live||cache.key!==live.key)){cache=null;pts=[];stat=null;selected=0;}renderData(true);}}
  interrupt();if(account&&!demo&&!document.hidden)schedulePoll(0);window.scrollTo(0,0);}
 $('navLive').onclick=()=>switchView('live');$('navTrips').onclick=()=>switchView('trips');$('navSettings').onclick=()=>switchView('settings');$('backTrips').onclick=()=>switchView('trips');$('search').oninput=renderTripList;
@@ -292,7 +373,7 @@ function validEndpoint(s){try{const u=new URL(s);return u.protocol==='https:'&&u
 function storeSettings(){try{localStorage.setItem('sp125-prefs',JSON.stringify({poll:pollRate,roads:$('roads').checked}));if(account&&$('remember').checked)localStorage.setItem('sp125-connection',JSON.stringify(account));else localStorage.removeItem('sp125-connection');}catch(_){}}
 async function poll(){
  if(replay||!account||demo||document.hidden||request||view==='settings')return;
- const gen=generation,began=Date.now(),ctrl=new AbortController();request=ctrl;const wantIndex=!lastIndex||Date.now()-lastIndex>45000;const item=nextSummary();
+ const gen=generation,began=Date.now(),ctrl=new AbortController();request=ctrl;const wantIndex=view!=='live'&&(!lastIndex||Date.now()-lastIndex>45000);const item=nextSummary();
  if(item&&summary?.key!==item.key)summary={key:item.key,hashes:[],data:[]};
  const known=item?summary:cache;
  const body=new URLSearchParams({action:'dashboard',readKey:account.key,trip:item?.key||target,list:wantIndex?'1':'0',knownTrip:known?.key||'',known:JSON.stringify(known?.hashes||[])});
@@ -302,20 +383,20 @@ async function poll(){
  if(!res.ok)throw Error('HTTP '+res.status);const json=await res.json();if(gen!==generation)return;
  if(!json.ok){if(json.error==='AUTH'){issue='Read key rejected. Check the key from setupDashboard in Settings.';set('connectionMsg',issue);account=null;lastSync=0;live=null;storeSettings();}else if(json.error==='BUSY'){next=2000;}else{issue='Tracker read temporarily unavailable ('+String(json.error||'RETRY')+'). Retrying…';next=8000;}return;}
  if(json.version!==1||!Number.isFinite(json.now))throw Error('Unexpected dashboard response');
- serverTime=json.now;serverAt=Date.now();lastSync=Date.now();issue='';live=json.live;set('connectionMsg','Connected. Dashboard is read-only.');
+ ingest(json);issue='';set('connectionMsg','Connected. Dashboard is read-only.');
  if(Array.isArray(json.index)){index=json.index.filter(x=>typeof x.key==='string'&&stamp(x.stamp));lastIndex=Date.now();if(view==='trips')renderTripList();}
- if(autoOpen){autoOpen=false;if(!isLive()){switchView('trips');renderStatus();return;}}
+ if(autoOpen){autoOpen=false;if(!isLive()){switchView('trips');watch=true;renderStatus();return;}}
  if(item&&json.trip?.key===item.key){
  const t=json.trip;summary.total=t.total;for(const b of t.blocks){summary.data[b.i]=b.data;summary.hashes[b.i]=b.h;}
- if(!t.more){const u=unpack(summary);totals.set(item.key,{km:durationStats(u.points,u.slots).km,at:Date.now()});summary=null;renderTripList();}
+ if(!t.more){const u=unpack(summary);totals.set(item.key,describe(u.points,durationStats(u.points,u.slots).km));summary=null;renderTripList();}
  }
  if(view==='trips'&&nextSummary())next=1000;
- if(target!=='none'){if(!playing||cache?.key!==json.trip?.key)acceptTrip(json.trip);if(json.trip?.more)next=1000;}
- if(view==='live'&&!isLive()&&!playing)switchView('trips');
+ if(target!=='none'){if(!playing||cache?.key!==json.trip?.key){acceptTrip(json.trip);mergeFresh();}if(json.trip?.more)next=1000;else if(view==='live'&&live?.fixes)next=15000;}
+ 
  }catch(e){if(gen!==generation)return;issue='Cannot read tracker. Check internet, deployment URL and Anyone access. If this persists, check the Apps Script deployment.';set('connectionMsg',issue);next=10000;}
  finally{clearTimeout(timeout);if(gen===generation){request=null;renderStatus();renderSelection();schedulePoll(Math.max(350,next-(Date.now()-began)));}}
 }
-function resetData(){day='';totals.clear();summary=null;cache=null;index=[];pts=[];stat=null;selected=0;live=null;lastSync=0;lastIndex=0;serverTime=0;partial=false;issue='';}
+function resetData(){pulseAt=0;watch=false;day='';totals.clear();summary=null;cache=null;index=[];pts=[];stat=null;selected=0;live=null;lastSync=0;lastIndex=0;serverTime=0;partial=false;issue='';}
 $('save').onclick=()=>{const url=$('endpoint').value.trim(),key=$('readKey').value.trim();if(!validEndpoint(url)){set('connectionMsg','Enter the full Apps Script /exec deployment URL.');return;}if(!/^[a-fA-F0-9]{64}$/.test(key)){set('connectionMsg','Paste the 64-character dashboard read key.');return;}interrupt();resetData();demo=false;account={url,key};storeSettings();set('connectionMsg','Connecting…');switchView('live');autoOpen=true;};
 $('disconnect').onclick=()=>{interrupt();account=null;demo=false;resetData();$('endpoint').value='';$('readKey').value='';$('remember').checked=false;storeSettings();set('connectionMsg','Disconnected. Stored credentials removed.');renderStatus();renderData(true);};
 $('reload').onclick=()=>{lastIndex=0;if(account)totals.clear();interrupt();if(account&&!demo)schedulePoll(0);else renderTripList();};
@@ -323,10 +404,10 @@ $('pollRate').onchange=()=>{pollRate=+$('pollRate').value;storeSettings();};$('r
 function demoPacked(n,shift=0){const a=n/240*Math.PI*1.75;const lat=19.876+shift+.012*Math.sin(a),lon=75.339+.017*(1-Math.cos(a)),speed=Math.round(8+62*Math.abs(Math.sin(n/33)));return 'LA'+lat.toFixed(6)+'-LO'+lon.toFixed(6)+'-09'+String(Math.floor(n/60)).padStart(2,'0')+'-9-'+speed;}
 const sampleIndex=[{key:'demo1',stamp:'27122026090000'},{key:'demo2',stamp:'26122026090000'}];
 function loadDemoTrip(k){const t=sampleIndex.find(x=>x.key===k)||sampleIndex[0];acceptTrip({...t,total:1,blocks:[{i:0,h:t.key,data:Array.from({length:240},(_,i)=>i>=105&&i<=111?'':demoPacked(i,t.key==='demo2'?.01:0)).join('|')}],more:false});}
-function startDemo(){interrupt();account=null;demo=true;resetData();index=sampleIndex.slice();for(const t of index){loadDemoTrip(t.key);totals.set(t.key,{km:stat.km,at:Date.now()});}switchView('live');renderStatus();}
+function startDemo(){interrupt();account=null;demo=true;resetData();index=sampleIndex.slice();for(const t of index){loadDemoTrip(t.key);totals.set(t.key,describe(pts,stat.km));}switchView('live');renderStatus();}
 $('demo').onclick=startDemo;$('demoShortcut').onclick=startDemo;$('connectShortcut').onclick=()=>switchView('settings');
 document.addEventListener('visibilitychange',()=>{interrupt();if(!document.hidden&&!replay){renderStatus();renderSelection();schedulePoll(0);}else if(replay)pauseMovie();else stopPlay();});window.addEventListener('online',()=>{tiles.clear();schedule();interrupt();schedulePoll(0);});window.addEventListener('offline',()=>{issue='Internet disconnected. Showing last received points.';renderStatus();schedule();});window.addEventListener('resize',()=>{schedule();drawChart();});
-setInterval(()=>{if(!document.hidden&&!replay){renderStatus();renderSelection();if(view==='live'&&account&&lastSync&&!isLive()&&!playing)switchView('trips');}},1500);
+setInterval(()=>{if(!document.hidden&&!replay){renderStatus();renderSelection();if(view==='live'&&!isLive())schedule();}},1500);
 try{const p=JSON.parse(localStorage.getItem('sp125-prefs')||'{}');if([4,8,15,30].includes(p.poll)){pollRate=p.poll;$('pollRate').value=p.poll;}if(typeof p.roads==='boolean')$('roads').checked=p.roads;const a=JSON.parse(localStorage.getItem('sp125-connection')||'null');if(a&&validEndpoint(a.url)&&/^[a-fA-F0-9]{64}$/.test(a.key)){account=a;$('endpoint').value=a.url;$('readKey').value=a.key;$('remember').checked=true;}}catch(_){}
 renderData(true);renderStatus();if(account)schedulePoll(0);
 </script>
