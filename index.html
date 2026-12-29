@@ -20,6 +20,23 @@
 .trip-row .km{margin-left:auto;color:var(--lime);white-space:nowrap}
 .trip-row .arrow{margin-left:0}
 @media(max-width:400px){#readout b{font-size:14px}.brand .sub{display:none}}
+
+#launch{width:100%;margin:0 0 12px}.chart-card .play-row{display:none}
+#movie{margin:0 auto;padding:0;border:0;background:#101719;color:white;width:min(100%,800px);max-width:100%;height:100vh;height:100dvh;max-height:none;overscroll-behavior:contain;overflow:auto}
+#movie::backdrop{background:#080e10}
+#stage{height:100vh;height:100dvh;display:grid;grid-template-rows:48px minmax(0,1fr) 48px 68px minmax(80px,19%) 48px;gap:5px;padding:calc(env(safe-area-inset-top) + 4px) 10px calc(env(safe-area-inset-bottom) + 8px)}
+#stage .map-shell{height:100%;border-radius:16px}
+#stage #chart{height:100%;width:100%;min-height:0}
+#stage #scrub{width:100%;margin:0;accent-color:var(--lime);height:46px}
+#stage #readout{border-radius:12px;padding:10px;font-variant-numeric:tabular-nums}
+#stage .play-row,.movieHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#stage .play-row button{min-height:42px}
+#stage #play{background:var(--lime);color:#122214}
+#stage #follow{display:none}
+#movie .details-card{margin:10px 10px calc(24px + env(safe-area-inset-bottom))}
+#movieTime{font-size:12px;color:var(--lime)}
+#exitMovie{font-size:24px;padding:0;width:44px}
+@media(max-height:550px){#stage{min-height:540px}}
 </style>
 </head>
 <body>
@@ -28,7 +45,7 @@
 <div class="banner" id="notice">Connect your Google Sheets tracker to view your rides. <button class="small primary" id="connectShortcut">Connect tracker</button> <button class="small ghost" id="demoShortcut">Preview demo</button></div>
 <section id="dash" class="view">
 <div class="backbar" id="backbar" hidden><button class="small ghost" id="backTrips">‹ Trips</button><h2>Trip details</h2></div>
-<div class="dashboard-grid">
+<button class="primary" id="launch" disabled>▶ Animate trip</button><div class="dashboard-grid">
 <div class="card hero">
 <div class="ride-head"><div><div class="eyebrow" id="speedLabel">Last known speed</div><div class="sub" id="rideDate">No ride loaded</div></div><span class="pill" id="rideBadge">GPS</span></div>
 <div id="instrument" hidden><canvas id="dial"></canvas></div><div class="speed-row"><div><span id="speed" class="speed-large">—</span><span class="speed-unit">km/h</span><p class="sub" id="speedHint">Waiting for recorded fixes</p></div><div class="gauge"><svg viewBox="0 0 120 95" aria-hidden="true"><path d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#394949" stroke-width="9" stroke-linecap="round" pathLength="100"/><path id="gaugeFill" d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#b9ed79" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text x="13" y="90" fill="#96a9a8" font-size="9">0</text><text x="94" y="90" fill="#96a9a8" font-size="9">120</text></svg><div class="gauge-label">GPS SPEED</div></div></div>
@@ -37,7 +54,7 @@
 <div class="card map-card"><div class="map-top"><div><h2>Recorded route</h2><div class="sub" id="mapSub">Waiting for GPS data</div></div><button id="fit" class="small">Fit route</button><button id="openMap" class="small" disabled>Open point ↗</button></div><div class="map-shell"><canvas id="mapCanvas" aria-label="GPS route map"></canvas><div class="map-btn"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="follow" aria-label="Follow latest position" title="Follow position">◎</button></div><span id="tileStatus">Route grid</span><div id="scale"></div><span id="attribution" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><div id="readout"><span>km/h<b id="rs">—</b></span><span>Trip km<b id="rk">—</b></span><span>Elapsed<b id="rt">—</b></span><span>Satellites<b id="ra">—</b></span></div><div class="legend"><span><i class="swatch" style="background:var(--green)"></i>0–29 km/h</span><span><i class="swatch" style="background:var(--yellow)"></i>30–59 km/h</span><span><i class="swatch" style="background:var(--red)"></i>60+ km/h</span><span><i class="swatch" style="background:#889698"></i>Missing points</span></div></div>
 </div>
 <div class="detail-grid">
-<div class="card chart-card"><div class="section-title"><h2>Speed timeline</h2><span class="sub" id="selectedTime">—</span></div><canvas id="chart" aria-label="Speed graph"></canvas><input id="scrub" type="range" min="0" max="0" value="0" aria-label="Select recorded point"><div class="play-row"><button id="play" class="small" disabled>▶ Play</button><select id="rate" aria-label="Replay speed" style="width:auto;font-size:14px;min-height:37px;padding:6px"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option><option value="60">60×</option></select><button id="latestPoint" class="small">Latest point</button></div><div class="strip" id="strip"></div><p class="hint" id="speedShare">Speed distribution</p></div>
+<div class="card chart-card"><div class="section-title"><h2>Speed timeline</h2><span class="sub" id="selectedTime">—</span></div><canvas id="chart" aria-label="Speed graph"></canvas><input id="scrub" type="range" min="0" max="0" value="0" aria-label="Select recorded point"><div class="play-row"><button id="play" class="small" disabled>▶ Play</button><select id="rate" aria-label="Replay speed" style="width:auto;font-size:14px;min-height:37px;padding:6px"><option value="1" selected>1×</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select><button id="latestPoint" class="small">Latest point</button></div><div class="strip" id="strip"></div><p class="hint" id="speedShare">Speed distribution</p></div>
 <div class="card details-card"><div class="section-title"><h2>Ride details</h2><span class="sub">IST</span></div><div class="data-list">
 <div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>Stopped time*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. The tracker does not report ignition state.</p></div>
 </div>
@@ -47,7 +64,7 @@
 <div class="card form-card"><h2>Map &amp; refresh</h2><label class="field" for="pollRate">Foreground update interval</label><select id="pollRate"><option value="4">4 seconds · live</option><option value="8">8 seconds</option><option value="15">15 seconds · lower data use</option><option value="30">30 seconds</option></select><label class="switch-row"><span>OpenStreetMap street map</span><input id="roads" type="checkbox" checked></label><p class="hint">Road tiles require internet and a hosted HTTPS page. The route remains visible if map tiles are unavailable. Map requests reveal the viewed area to OpenStreetMap. No GPS data is sent to GitHub by this app.</p><button class="wide ghost" id="demo">Preview sample ride</button></div><div class="card form-card"><h2>About live tracking</h2><p class="hint">Live means the server recently received a V4 GPS fix with a current recorded minute. If the bike or hotspot is off, the last known location remains visible. iOS may suspend background updates; reopen the app for fresh data. SD backfill appears as the tracker uploads it.</p><p class="hint">SP125 Ride Tracker · V4 dashboard</p></div></section>
 </main>
 <nav class="nav"><div class="nav-inner"><button id="navLive" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>Live</button><button id="navTrips"><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>Trips</button><button id="navSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-2 1-3-.5-2 3 2 2v3l-2 2 2 3 3-.5 2 1 1 3h4l1-3 2-1 3 .5 2-3-2-2v-3l2-2-2-3-3 .5-2-1-1-3z"/></svg>Settings</button></div></nav>
-<script>
+<dialog id="movie" aria-label="Trip animation"><div id="stage"><div class="movieHead"><b>Trip replay</b><span id="movieTime"></span><button id="exitMovie" aria-label="Close animation">×</button></div></div></dialog><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const BLOCK=300, MAX=300000, C=['#22c55e','#facc15','#ef4444'];
@@ -64,7 +81,7 @@ const band=s=>s<30?0:s<60?1:2;
 const chrono=s=>{const d=stamp(s);return d?d.epoch:0;};
 const shortDuration=s=>s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
 let view='live',target='latest',account=null,demo=false,index=[],cache=null,pts=[],stat=null,selected=0,follow=true,playing=null,request=null,timer=null,generation=0,live=null,serverTime=0,serverAt=0,lastSync=0,lastIndex=0,issue='',pollRate=4;
-let day='',autoOpen=true,anim=null,raf=0,summary=null,summaryTime=0;
+let replay=false,savedView,position=0,slots=[],pinched=false;let day='',autoOpen=true,anim=null,raf=0,summary=null,summaryTime=0;
 const totals=new Map();
 function today(){const d=new Date(Date.now()+19800000);return d.toISOString().slice(0,10).split('-').reverse().join('/');}
 function liveControls(){
@@ -121,15 +138,15 @@ function renderData(newTrip=false){
  set('rideDate',d?d.date+' · '+d.clock.slice(0,5):'No ride loaded');set('mapSub',pts.length?fmt(pts.length,0)+' points'+(partial?' · syncing older data':''):'Waiting for GPS data');
  if(s&&pts.length){if(!partial)totals.set(cache.key,{km:s.km,at:Date.now()});metric('distance',fmt(s.km,2),'km');metric('maximum',fmt(s.max,0),'km/h');metric('duration',shortDuration(s.elapsed));metric('average',fmt(s.avg,0),'km/h');metric('count',fmt(pts.length,0));set('start',d?d.date+' '+d.clock:'—');set('end',last.clock);set('moving',duration(s.moving));set('stopped',duration(s.stopped));set('movingAvg',fmt(s.movingAvg,1)+' km/h');set('missing',fmt(s.missing,0)+(partial?' (syncing)':''));$('strip').replaceChildren(...s.counts.map((n,i)=>{const e=document.createElement('i');e.style.width=n/pts.length*100+'%';e.style.background=COLORS[i];return e;}));set('speedShare',s.counts.map((n,i)=>['Low','Medium','High'][i]+' '+Math.round(n/pts.length*100)+'%').join(' · '));}
  else{for(const id of ['distance','maximum','duration','average','count','start','end','moving','stopped','movingAvg','missing'])set(id,'—');$('strip').replaceChildren();set('speedShare','Speed distribution');}
- for(const id of ['csv','gpx','openMap','play'])$(id).disabled=!pts.length;
+ $('launch').disabled=pts.length<2||partial;for(const id of ['csv','gpx','openMap','play'])$(id).disabled=!pts.length;
  $('scrub').max=Math.max(0,pts.length-1);$('scrub').value=selected;
  renderStatus();renderSelection();
  if(newTrip&&pts.length){fit();if(follow){zoom=Math.max(zoom,15);centerOn(pts.at(-1));}}else if(follow&&last)centerOn(last);
  schedule();drawChart();
 }
 function renderSelection(){liveControls();
- const p=anim||pts[selected],fresh=isLive()&&view==='live'&&cache?.key===live?.key;
- let read=p;if(!anim&&fresh&&selected===pts.length-1){const q=point(live.packed,live.seq);if(q&&(!p||q.seq>=p.seq))read={...p,...q,km:p?.km||0,t:p?.t||0};}
+ const p=anim||pts[selected],fresh=!replay&&isLive()&&view==='live'&&cache?.key===live?.key;
+ let read=p;if(!replay&&!anim&&fresh&&selected===pts.length-1){const q=point(live.packed,live.seq);if(q&&(!p||q.seq>=p.seq))read={...p,...q,km:p?.km||0,t:p?.t||0};}
  readout(read);set('speedLabel',anim?'Replay speed':demo?'Sample speed':view==='history'||(p&&selected!==pts.length-1)?'Recorded speed':fresh?'Live speed':'Last known speed');
  set('speed',read?fmt(read.speed,0):'—');set('speedHint',read?(fresh&&selected===pts.length-1?'Latest GPS fix · ': 'Recorded GPS · ')+read.clock+' IST':'Waiting for recorded fixes');set('rideBadge',demo?'DEMO':fresh&&selected===pts.length-1?'LIVE':view==='history'?'HISTORY':'GPS');set('selectedTime',p?p.clock+' · '+p.seq:'—');metric('satellites',read?String(read.sat):'—');
  $('gaugeFill').setAttribute('stroke-dasharray',read?Math.min(100,read.speed/120*100)+' 100':'0 100');$('gaugeFill').setAttribute('stroke',read?COLORS[band(read.speed)]:'#b9ed79');set('coords',p?p.lat.toFixed(6)+', '+p.lon.toFixed(6):'—');
@@ -165,39 +182,84 @@ function drawMap(){
  seg(p=>!p.break,'#fff',8);for(let i=0;i<3;i++)seg(p=>!p.break&&band(p.speed)===i,COLORS[i],5);seg(p=>p.break,'#78888a',2,[5,6]);
  function marker(p,color,label,left){const q=screen(p,w,h);ctx.fillStyle=color;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='bold 10px sans-serif';let tw=ctx.measureText(label).width+12;let x=q.x+(left?-tw-10:10);ctx.fillStyle='#1c3030';ctx.fillRect(x,q.y-10,tw,20);ctx.fillStyle='#fff';ctx.fillText(label,x+6,q.y+3);}
  marker(pts[0],'#13884f','START',true);const last=pts.at(-1);if(pts.length>1)marker(last,'#172a32',isLive()&&cache?.key===live?.key?'LIVE':'LAST',false);
- if(anim||(pts[selected]&&selected!==pts.length-1)){const q=screen(anim||pts[selected],w,h);ctx.fillStyle='#152a35';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ if(anim||replay&&pts[selected]||(pts[selected]&&selected!==pts.length-1)){const q=screen(anim||pts[selected],w,h);ctx.fillStyle=replay?'#1671ea':'#152a35';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();}
 }
-function changeZoom(delta,x,y){const{w,h}=size(map),old=W();zoom=Math.max(2,Math.min(19,zoom+delta));cx+=(x-w/2)/old-(x-w/2)/W();cy+=(y-h/2)/old-(y-h/2)/W();normalize();schedule();}
+function changeZoom(delta,x,y){const{w,h}=size(map),old=W();zoom=Math.max(2,Math.min(19,zoom+delta));if(replay&&playing){centerOn(anim||pts[selected]);return;}cx+=(x-w/2)/old-(x-w/2)/W();cy+=(y-h/2)/old-(y-h/2)/W();normalize();schedule();}
 function normalize(){cx=(cx%1+1)%1;cy=Math.max(0,Math.min(1,cy));}
 function manual(){follow=false;$('follow').classList.remove('active');}
 $('fit').onclick=()=>{manual();fit();};$('follow').onclick=()=>{if(pts.length){stopPlay();follow=true;selected=pts.length-1;zoom=Math.max(15,zoom);centerOn(pts[selected]);renderSelection();drawChart();}};
 for(const [id,d] of [['zoomIn',1],['zoomOut',-1]])$(id).onclick=()=>{manual();const {w,h}=size(map);changeZoom(d,w/2,h/2);};
 map.addEventListener('wheel',e=>{e.preventDefault();manual();const r=map.getBoundingClientRect();changeZoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top);},{passive:false});
 const fingers=new Map();let pinchBase=0,dragged=false;
-map.addEventListener('pointerdown',e=>{if(!pts.length)return;map.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1)dragged=false;if(fingers.size===2){const a=[...fingers.values()];pinchBase=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);dragged=true;}});
-map.addEventListener('pointermove',e=>{const prev=fingers.get(e.pointerId);if(!prev)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1){const dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(Math.abs(dx)+Math.abs(dy)>2||dragged){manual();dragged=true;cx-=dx/W();cy-=dy/W();normalize();schedule();}}else if(fingers.size===2){const a=[...fingers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r=map.getBoundingClientRect();if(pinchBase&&Math.abs(Math.log2(dist/pinchBase))>.45){manual();changeZoom(dist>pinchBase?1:-1,(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top);pinchBase=dist;}}});
-function release(e){if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);if(e.type==='pointerup'&&!dragged&&!fingers.size&&pts.length){const {w,h}=size(map),r=map.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,min=22**2;for(let i=0;i<pts.length;i++){const q=screen(pts[i],w,h),d=(q.x-x)**2+(q.y-y)**2;if(d<min){best=i;min=d;}}if(best>=0){stopPlay();selectPoint(best,false)};}}
+map.addEventListener('pointerdown',e=>{if(!pts.length)return;map.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1){dragged=false;pinched=false;}if(fingers.size===2){const a=[...fingers.values()];pinched=true;pinchBase=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);dragged=true;}});
+map.addEventListener('pointermove',e=>{const prev=fingers.get(e.pointerId);if(!prev)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1){const dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(replay&&pinched)return;if(Math.abs(dx)+Math.abs(dy)>2||dragged){if(replay&&playing)pauseMovie();manual();dragged=true;cx-=dx/W();cy-=dy/W();normalize();schedule();}}else if(fingers.size===2){const a=[...fingers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r=map.getBoundingClientRect();if(pinchBase&&Math.abs(Math.log2(dist/pinchBase))>.45){manual();changeZoom(dist>pinchBase?1:-1,(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top);pinchBase=dist;}}});
+function release(e){if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);if(e.type==='pointerup'&&!dragged&&!fingers.size&&pts.length){const {w,h}=size(map),r=map.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,min=22**2;for(let i=0;i<pts.length;i++){const q=screen(pts[i],w,h),d=(q.x-x)**2+(q.y-y)**2;if(d<min){best=i;min=d;}}if(best>=0){stopPlay();selectPoint(best,replay)};}}
 map.addEventListener('pointerup',release);map.addEventListener('pointercancel',release);
-function drawChart(){if($('dash').hidden)return;const{w,h}=size(chart);cc.clearRect(0,0,w,h);const l=30,r=9,t=8,b=21,cw=w-l-r,ch=h-t-b;if(cw<=0)return;let mx=60;for(const p of pts)mx=Math.max(mx,p.speed);mx=Math.ceil(mx/20)*20;const first=pts[0]?.seq||1,last=pts.at(-1)?.seq||first+1,span=Math.max(1,last-first),x=p=>l+(p.seq-first)/span*cw,y=p=>t+ch*(1-p.speed/mx);cc.font='10px sans-serif';cc.fillStyle='#96a9a8';cc.strokeStyle='#364646';cc.lineWidth=1;for(let i=0;i<=3;i++){const yy=t+ch*i/3;cc.beginPath();cc.moveTo(l,yy);cc.lineTo(w-r,yy);cc.stroke();cc.fillText(Math.round(mx*(1-i/3)),2,yy+3);}if(!pts.length)return;cc.lineWidth=1.5;for(let k=0;k<3;k++){cc.strokeStyle=COLORS[k];cc.beginPath();for(let i=1;i<pts.length;i++){const p=pts[i];if(!p.break&&band(p.speed)===k){cc.moveTo(x(pts[i-1]),y(pts[i-1]));cc.lineTo(x(p),y(p));}}cc.stroke();}const p=anim||pts[selected];if(p){cc.strokeStyle='#e2e8e0';cc.beginPath();cc.moveTo(x(p),t);cc.lineTo(x(p),h-b);cc.stroke();cc.fillStyle='#e2e8e0';cc.beginPath();cc.arc(x(p),y(p),3.5,0,Math.PI*2);cc.fill();}cc.fillStyle='#96a9a8';cc.fillText(pts[0].clock,l,h-4);cc.fillText(pts.at(-1).clock,w-r-cc.measureText(pts.at(-1).clock).width,h-4);}
-function selectPoint(n,recenter=true){if(!pts.length)return;manual();selected=Math.max(0,Math.min(pts.length-1,n));if(recenter)centerOn(pts[selected]);renderSelection();drawChart();schedule();}
+let chartCache=null;function drawChart(){if($('dash').hidden)return;const{w,h}=size(chart);cc.clearRect(0,0,w,h);const l=30,r=9,t=8,b=21,cw=w-l-r,ch=h-t-b;if(cw<=0)return;let mx=Math.max(60,stat?.max||0);mx=Math.ceil(mx/20)*20;const first=pts[0]?.seq||1,last=pts.at(-1)?.seq||first+1,span=Math.max(1,last-first),x=p=>l+(p.seq-first)/span*cw,y=p=>t+ch*(1-p.speed/mx);if(replay&&chartCache&&chartCache.w===w&&chartCache.h===h){cc.drawImage(chartCache.c,0,0,w,h);}else{cc.font='10px sans-serif';cc.fillStyle='#96a9a8';cc.strokeStyle='#364646';cc.lineWidth=1;for(let i=0;i<=3;i++){const yy=t+ch*i/3;cc.beginPath();cc.moveTo(l,yy);cc.lineTo(w-r,yy);cc.stroke();cc.fillText(Math.round(mx*(1-i/3)),2,yy+3);}if(!pts.length)return;cc.lineWidth=1.5;for(let k=0;k<3;k++){cc.strokeStyle=COLORS[k];cc.beginPath();for(let i=1;i<pts.length;i++){const p=pts[i];if(!p.break&&band(p.speed)===k){cc.moveTo(x(pts[i-1]),y(pts[i-1]));cc.lineTo(x(p),y(p));}}cc.stroke();}if(replay){const c=document.createElement('canvas');c.width=chart.width;c.height=chart.height;c.getContext('2d').drawImage(chart,0,0);chartCache={c,w,h};}}const p=anim||pts[selected];if(p){cc.strokeStyle='#e2e8e0';cc.beginPath();cc.moveTo(x(p),t);cc.lineTo(x(p),h-b);cc.stroke();cc.fillStyle='#e2e8e0';cc.beginPath();cc.arc(x(p),y(p),3.5,0,Math.PI*2);cc.fill();}cc.fillStyle='#96a9a8';cc.fillText(pts[0].clock,l,h-4);cc.fillText(pts.at(-1).clock,w-r-cc.measureText(pts.at(-1).clock).width,h-4);}
+function selectPoint(n,recenter=true){if(!pts.length)return;manual();selected=Math.max(0,Math.min(pts.length-1,n));if(replay){position=pts[selected].t;set('movieTime','Paused · '+pts[selected].clock);}if(recenter)centerOn(pts[selected]);renderSelection();drawChart();schedule();}
 function stopPlay(){cancelAnimationFrame(raf);anim=null;playing=null;set('play','▶ Play');}
 $('scrub').oninput=e=>{stopPlay();selectPoint(+e.target.value);};$('latestPoint').onclick=()=>{stopPlay();selectPoint(pts.length-1);};
-$('play').onclick=()=>{
- if(playing){stopPlay();renderSelection();schedule();return;}
- if(pts.length<2)return;
- manual();if(selected>=pts.length-1)selected=0;
- let t=pts[selected].t,prev=performance.now();playing=true;set('play','Ⅱ Pause');fit();
- function tick(now){
- if(!playing||!pts.length)return;
- t+=Math.min(.15,(now-prev)/1000)*Number($('rate').value||5);prev=now;
- while(selected+1<pts.length&&pts[selected+1].t<=t)selected++;
- const a=pts[selected],b=pts[selected+1];
- if(!b){stopPlay();renderSelection();drawChart();schedule();return;}
- if(b.break){anim=a;t=Math.max(t,b.t-.25);}
- else{const f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)));anim={...a,t};for(const k of ['lat','lon','wx','wy','speed','km','seq'])anim[k]=a[k]+f*(b[k]-a[k]);anim.seq=Math.floor(anim.seq);}
- renderSelection();drawChart();schedule();raf=requestAnimationFrame(tick);
- }raf=requestAnimationFrame(tick);
+
+function pauseMovie(){cancelAnimationFrame(raf);playing=null;set('play','▶ Play');set('movieTime','Paused · '+(anim||pts[selected]).clock);}
+function closeMovie(){
+ if(!replay)return;
+ stopPlay();replay=false;
+ for(const [node,placeholder] of slots)placeholder.replaceWith(node);
+ slots=[];$('movie').close();document.body.style.overflow=savedView.overflow;
+ ({selected,zoom,cx,cy,follow}=savedView);
+ renderSelection();drawChart();schedule();schedulePoll(0);
+}
+$('exitMovie').onclick=closeMovie;
+$('movie').addEventListener('cancel',e=>{e.preventDefault();closeMovie()});
+$('launch').onclick=()=>{
+ if(replay||pts.length<2||partial)return;
+ interrupt();stopPlay();savedView={selected,zoom,cx,cy,follow,overflow:document.body.style.overflow};
+ chartCache=null;replay=true;follow=false;selected=0;position=0;
+ for(const node of [map.parentElement,$('scrub'),$('readout'),chart,$('play').parentElement,document.querySelector('.details-card')]){
+ const ph=document.createComment('restore');node.before(ph);slots.push([node,ph]);(node.classList.contains('details-card')?$('movie'):$('stage')).append(node);
+ }
+ document.body.style.overflow='hidden';$('movie').showModal();$('movie').scrollTop=0;
+ zoom=17;centerOn(pts[0]);renderSelection();drawChart();startMovie();
 };
+// Monotone cubic distance interpolation. Adjacent segments share a speed
+// at each fix, bounded by the actual distance available on both sides.
+function pace(i){
+ const p=pts[i],l=pts[i-1],r=pts[i+1];
+ const u=l&&!p.break?(p.km-l.km)/(p.t-l.t):null;
+ const v=r&&!r.break?(r.km-p.km)/(r.t-p.t):null;
+ if(u===0||v===0)return 0;
+ const mean=u===null?v:v===null?u:2*u*v/(u+v);
+ return Math.min(2*(u??v),2*(v??u),.65*mean+.35*p.speed/3600);
+}
+function sample(i,t){
+ const a=pts[i],b=pts[i+1];if(!b||b.break)return a;
+ const dt=b.t-a.t,f=Math.max(0,Math.min(1,(t-a.t)/dt)),d=b.km-a.km;
+ const smooth=f*f*(3-2*f);
+ const k=d>0?Math.max(0,Math.min(1,smooth+dt/d*f*(1-f)*((1-f)*pace(i)-f*pace(i+1)))):f;
+ const out={...a,t,speed:a.speed+(b.speed-a.speed)*smooth,seq:a.seq+f};
+ for(const key of ['wx','wy','lat','lon','km'])out[key]=a[key]+k*(b[key]-a[key]);
+ return out;
+}
+function startMovie(){
+ if(selected>=pts.length-1){selected=0;position=0;anim=null;}
+ let prev=performance.now();playing=true;set('play','Ⅱ Pause');centerOn(anim||pts[selected]);
+ function tick(now){
+ if(!playing||!replay)return;
+ position+=Math.min(.15,Math.max(0,(now-prev)/1000))*Number($('rate').value||1);prev=now;
+ while(selected+1<pts.length&&pts[selected+1].t<=position)selected++;
+ const a=pts[selected],b=pts[selected+1];
+ if(b?.break)position=Math.max(position,b.t-.35);
+ anim=sample(selected,position);centerOn(anim);
+ readout(anim);$('scrub').value=selected;
+ set('coords',anim.lat.toFixed(6)+', '+anim.lon.toFixed(6));
+ set('movieTime',b?.break?'GPS gap':a.clock+' IST · '+Math.round(anim.speed)+' km/h');
+ drawChart();
+ if(!b){pauseMovie();set('movieTime','Ride complete');return;}
+ raf=requestAnimationFrame(tick);
+ }raf=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(playing)pauseMovie();else startMovie();};
+$('scrub').addEventListener('input',()=>set('movieTime','Paused · '+pts[selected].clock));
 chart.addEventListener('click',e=>{if(!pts.length)return;stopPlay();const r=chart.getBoundingClientRect();const x=Math.max(0,Math.min(1,(e.clientX-r.left-30)/(r.width-39)));const seq=pts[0].seq+x*(pts.at(-1).seq-pts[0].seq);let a=0,b=pts.length-1;while(a<b){const mid=(a+b)>>1;if(pts[mid].seq<seq)a=mid+1;else b=mid;}selectPoint(a);});
 $('openMap').onclick=()=>{const p=anim||pts[selected];if(p)window.open('https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lon+'#map=17/'+p.lat+'/'+p.lon,'_blank','noopener');};
 function download(name,type,data){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
@@ -229,7 +291,7 @@ function schedulePoll(ms){clearTimeout(timer);if(account&&!demo&&!document.hidde
 function validEndpoint(s){try{const u=new URL(s);return u.protocol==='https:'&&u.hostname==='script.google.com'&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)&&!u.search&&!u.hash&&!u.username&&!u.password;}catch(_){return false;}}
 function storeSettings(){try{localStorage.setItem('sp125-prefs',JSON.stringify({poll:pollRate,roads:$('roads').checked}));if(account&&$('remember').checked)localStorage.setItem('sp125-connection',JSON.stringify(account));else localStorage.removeItem('sp125-connection');}catch(_){}}
 async function poll(){
- if(!account||demo||document.hidden||request||view==='settings')return;
+ if(replay||!account||demo||document.hidden||request||view==='settings')return;
  const gen=generation,began=Date.now(),ctrl=new AbortController();request=ctrl;const wantIndex=!lastIndex||Date.now()-lastIndex>45000;const item=nextSummary();
  if(item&&summary?.key!==item.key)summary={key:item.key,hashes:[],data:[]};
  const known=item?summary:cache;
@@ -263,8 +325,8 @@ const sampleIndex=[{key:'demo1',stamp:'27122026090000'},{key:'demo2',stamp:'2612
 function loadDemoTrip(k){const t=sampleIndex.find(x=>x.key===k)||sampleIndex[0];acceptTrip({...t,total:1,blocks:[{i:0,h:t.key,data:Array.from({length:240},(_,i)=>i>=105&&i<=111?'':demoPacked(i,t.key==='demo2'?.01:0)).join('|')}],more:false});}
 function startDemo(){interrupt();account=null;demo=true;resetData();index=sampleIndex.slice();for(const t of index){loadDemoTrip(t.key);totals.set(t.key,{km:stat.km,at:Date.now()});}switchView('live');renderStatus();}
 $('demo').onclick=startDemo;$('demoShortcut').onclick=startDemo;$('connectShortcut').onclick=()=>switchView('settings');
-document.addEventListener('visibilitychange',()=>{interrupt();if(!document.hidden){renderStatus();renderSelection();schedulePoll(0);}else stopPlay();});window.addEventListener('online',()=>{tiles.clear();schedule();interrupt();schedulePoll(0);});window.addEventListener('offline',()=>{issue='Internet disconnected. Showing last received points.';renderStatus();schedule();});window.addEventListener('resize',()=>{schedule();drawChart();});
-setInterval(()=>{if(!document.hidden){renderStatus();renderSelection();if(view==='live'&&account&&lastSync&&!isLive()&&!playing)switchView('trips');}},1500);
+document.addEventListener('visibilitychange',()=>{interrupt();if(!document.hidden&&!replay){renderStatus();renderSelection();schedulePoll(0);}else if(replay)pauseMovie();else stopPlay();});window.addEventListener('online',()=>{tiles.clear();schedule();interrupt();schedulePoll(0);});window.addEventListener('offline',()=>{issue='Internet disconnected. Showing last received points.';renderStatus();schedule();});window.addEventListener('resize',()=>{schedule();drawChart();});
+setInterval(()=>{if(!document.hidden&&!replay){renderStatus();renderSelection();if(view==='live'&&account&&lastSync&&!isLive()&&!playing)switchView('trips');}},1500);
 try{const p=JSON.parse(localStorage.getItem('sp125-prefs')||'{}');if([4,8,15,30].includes(p.poll)){pollRate=p.poll;$('pollRate').value=p.poll;}if(typeof p.roads==='boolean')$('roads').checked=p.roads;const a=JSON.parse(localStorage.getItem('sp125-connection')||'null');if(a&&validEndpoint(a.url)&&/^[a-fA-F0-9]{64}$/.test(a.key)){account=a;$('endpoint').value=a.url;$('readKey').value=a.key;$('remember').checked=true;}}catch(_){}
 renderData(true);renderStatus();if(account)schedulePoll(0);
 </script>
