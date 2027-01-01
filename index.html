@@ -38,6 +38,10 @@
 #exitMovie{font-size:24px;padding:0;width:44px}
 @media(max-height:550px){#stage{min-height:540px}}
 #places input{margin:5px 0}#places label{display:block;margin-top:8px;color:#bbcbc7}#saved button{display:block;width:100%;margin-top:6px;text-align:left}.trip-row .sub{display:block;line-height:1.55}.trip-row .km{font-size:13px}.trip-row{gap:8px}#fixAge{font-size:12px;margin:8px 0;color:#c3e596}
+#tip{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#112032;color:white;border-radius:12px;padding:10px;pointer-events:none;font-size:12px}
+#stopRows button{width:100%;text-align:left;margin-top:6px;font-size:13px}
+.ramp{height:8px;width:100%;border-radius:6px;background:linear-gradient(90deg,hsl(120,86%,38%),hsl(90,86%,45%),hsl(60,86%,51.5%),hsl(30,86%,51.5%),hsl(0,86%,51.5%))}
+.legend{justify-content:space-between}
 </style>
 </head>
 <body>
@@ -52,12 +56,12 @@
 <div id="instrument" hidden><div id="fixAge"></div><canvas id="dial"></canvas></div><div class="speed-row"><div><span id="speed" class="speed-large">—</span><span class="speed-unit">km/h</span><p class="sub" id="speedHint">Waiting for recorded fixes</p></div><div class="gauge"><svg viewBox="0 0 120 95" aria-hidden="true"><path d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#394949" stroke-width="9" stroke-linecap="round" pathLength="100"/><path id="gaugeFill" d="M17 75 A46 46 0 1 1 103 75" fill="none" stroke="#b9ed79" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><text x="13" y="90" fill="#96a9a8" font-size="9">0</text><text x="94" y="90" fill="#96a9a8" font-size="9">120</text></svg><div class="gauge-label">GPS SPEED</div></div></div>
 <div class="metrics"><div class="metric"><span>Distance</span><strong id="distance">—</strong></div><div class="metric"><span>Top speed</span><strong id="maximum">—</strong></div><div class="metric"><span>Ride time*</span><strong id="duration">—</strong></div><div class="metric"><span>Average speed</span><strong id="average">—</strong></div><div class="metric"><span>Satellites</span><strong id="satellites">—</strong></div><div class="metric"><span>GPS points</span><strong id="count">—</strong></div></div>
 </div>
-<div class="card map-card"><div class="map-top"><div><h2>Recorded route</h2><div class="sub" id="mapSub">Waiting for GPS data</div></div><button id="fit" class="small">Fit route</button><button id="openMap" class="small" disabled>Open point ↗</button></div><div class="map-shell"><canvas id="mapCanvas" aria-label="GPS route map"></canvas><div class="map-btn"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="follow" aria-label="Follow latest position" title="Follow position">◎</button></div><span id="tileStatus">Route grid</span><div id="scale"></div><span id="attribution" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><div id="readout"><span>km/h<b id="rs">—</b></span><span>Trip km<b id="rk">—</b></span><span>Elapsed<b id="rt">—</b></span><span>Satellites<b id="ra">—</b></span></div><div class="legend"><span><i class="swatch" style="background:var(--green)"></i>0–29 km/h</span><span><i class="swatch" style="background:var(--yellow)"></i>30–59 km/h</span><span><i class="swatch" style="background:var(--red)"></i>60+ km/h</span><span><i class="swatch" style="background:#889698"></i>Missing points</span></div></div>
+<div class="card map-card"><div class="map-top"><div><h2>Recorded route</h2><div class="sub" id="mapSub">Waiting for GPS data</div></div><button id="fit" class="small">Fit route</button><button id="openMap" class="small" disabled>Open point ↗</button></div><div class="map-shell"><canvas id="mapCanvas" aria-label="GPS route map"></canvas><div class="map-btn"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="follow" aria-label="Follow latest position" title="Follow position">◎</button></div><span id="tileStatus">Route grid</span><div id="tip" hidden></div><div id="scale"></div><span id="attribution" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div><div id="readout"><span>km/h<b id="rs">—</b></span><span>Trip km<b id="rk">—</b></span><span>Elapsed<b id="rt">—</b></span><span>Satellites<b id="ra">—</b></span></div><div class="legend"><div class="ramp" id="speedRamp"></div><span>0</span><span>30</span><span>60</span><span>90</span><span>120 km/h</span><small>One shade per 3 km/h</small></div></div>
 </div>
 <div class="detail-grid">
 <div class="card chart-card"><div class="section-title"><h2>Speed timeline</h2><span class="sub" id="selectedTime">—</span></div><canvas id="chart" aria-label="Speed graph"></canvas><input id="scrub" type="range" min="0" max="0" value="0" aria-label="Select recorded point"><div class="play-row"><button id="play" class="small" disabled>▶ Play</button><select id="rate" aria-label="Replay speed" style="width:auto;font-size:14px;min-height:37px;padding:6px"><option value="1" selected>1×</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select><button id="latestPoint" class="small">Latest point</button></div><div class="strip" id="strip"></div><p class="hint" id="speedShare">Speed distribution</p></div>
 <div class="card details-card"><div class="section-title"><h2>Ride details</h2><span class="sub">IST</span></div><div class="data-list">
-<div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>Stopped time*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. The tracker does not report ignition state.</p></div>
+<div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>At 0 km/h*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><h3 id="stopTitle"></h3><div id="stopRows"></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. Zero speed counts one second per sample. Purple markers estimate power gaps from recorded fixes. Blue markers show zero speed. Restart gaps are skipped during playback.</p></div>
 </div>
 </section>
 <section id="trips" class="view" hidden><div id="dates"></div><div class="trip-heading"><h2>Trip history</h2><button class="small" id="reload">Refresh</button></div><input id="search" class="search" placeholder="Search date or time" type="search" autocomplete="off"><div class="sub" id="tripCount">No trips loaded</div><div id="tripList"></div></section>
@@ -117,6 +121,32 @@ function describe(ps,km){
  v.cross=(from?'Left '+(ps[a].break?'~':'')+ps[a].clock:'')+(from&&to?' · ':'')+(to?'Entered '+(ps[b].break?'~':'')+ps[b].clock:'');
  return v;
 }
+let stops=[],picked=-1;
+function shade(v){
+ const n=Math.floor(Math.max(0,v)/3);
+ if(n<=20)return 'hsl('+(120-6*n)+',90%,'+(n<10?36+1.5*n:51)+'%)';
+ const k=n-20;
+ return 'hsl('+(-Math.min(k,25))+',90%,'+(k<=20?51-k*1.25:26-12*(1-Math.exp(-(k-20)/20)))+'%)';
+}
+function paint(g,a,b,x,y,u,v){
+ if(shade(a)===shade(b)||x===u&&y===v)return shade(b);
+ const grad=g.createLinearGradient(x,y,u,v);grad.addColorStop(0,shade(a));
+ const up=b>a;
+ for(let n=up?3*(Math.floor(a/3)+1):3*Math.floor(a/3);up?n<=b:n>b;n+=up?3:-3){
+ const f=(n-a)/(b-a);
+ grad.addColorStop(f,shade(up?n-1:n));grad.addColorStop(f,shade(up?n:n-1));
+ }
+ grad.addColorStop(1,shade(b));return grad;
+}
+$('speedRamp').style.background='linear-gradient(to right,'+Array.from({length:40},(_,i)=>shade(i*3)+' '+(i*2.5)+'% '+((i+1)*2.5)+'%').join(',')+')';
+function stopInfo(i){const z=stops[i];return z?'Stop '+(i+1)+' · '+z.p.clock+' · '+(z.off?'Restart stop ≈ ':'0 km/h · ')+duration(z.seconds):'';}
+function showStop(i){picked=i;set('tip',stopInfo(i));$('tip').hidden=i<0;}
+function hitStop(x,y,w,h){let hit=-1,d=19;stops.forEach((z,i)=>{const q=screen(z.p,w,h),v=Math.hypot(q.x-x,q.y-y);if(v<d){d=v;hit=i;}});return hit;}
+function listStops(){
+ stops=stat?.stops||[];showStop(-1);
+ set('stopTitle',stops.length+' stops · '+duration(stops.reduce((n,z)=>n+z.seconds,0)));
+ $('stopRows').replaceChildren(...stops.map((z,i)=>{const b=document.createElement('button');b.textContent=stopInfo(i);b.onclick=()=>{if(replay)pauseMovie();manual();zoom=17;centerOn(z.p);showStop(i);map.scrollIntoView({block:'center'});};return b;}));
+}
 let replay=false,savedView,position=0,slots=[],pinched=false;let day='',autoOpen=true,anim=null,raf=0,summary=null,summaryTime=0;
 const totals=new Map();
 function today(){const d=new Date(Date.now()+19800000);return d.toISOString().slice(0,10).split('-').reverse().join('/');}
@@ -135,7 +165,7 @@ function readout(p){
  const c=$('dial'),g=c.getContext('2d'),{w,h}=size(c),r=Math.min(w*.39,89),v=p?.speed||0;
  g.clearRect(0,0,w,h);g.save();g.translate(w/2,103);
  const angle=n=>Math.PI*(.8+1.4*n/140);
- for(let i=0;i<140;i+=2){g.beginPath();g.strokeStyle=i<v?COLORS[band(i)]:'#445755';g.lineWidth=7;g.arc(0,0,r,angle(i),angle(i+1.6));g.stroke();}
+ for(let i=0;i<140;i+=2){g.beginPath();g.strokeStyle=i<v?shade(i):'#445755';g.lineWidth=7;g.arc(0,0,r,angle(i),angle(i+1.6));g.stroke();}
  g.textAlign='center';g.font='11px sans-serif';g.fillStyle='#cbd9d4';
  for(let i=0;i<=140;i+=20)g.fillText(i,(r-16)*Math.cos(angle(i)),(r-16)*Math.sin(angle(i))+4);
  g.save();g.rotate(angle(Math.min(140,v)));g.strokeStyle='#ff704e';g.lineWidth=3;g.beginPath();g.moveTo(39,0);g.lineTo(r+6,0);g.stroke();g.restore();
@@ -183,16 +213,23 @@ async function pulse(){
 setInterval(pulse,500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulseAt=0;pulse();}});
 function durationStats(p,slots,date){
- let last=null,day=0,km=0,moving=0,stopped=0,max=0,sum=0,movingSum=0,counts=[0,0,0],elapsed=0;
+ let events=[],run=null,markers=0;let last=null,day=0,km=0,moving=0,stopped=0,max=0,sum=0,movingSum=0,counts=[0,0,0],elapsed=0;
  for(const x of p){if(last&&x.minute<last.minute-720)day++;x.absMinute=x.minute+day*1440;
- if(last){const gap=x.seq-last.seq,dm=x.absMinute-last.absMinute;const dt=Math.max(gap,dm>=0?dm*60-59:0);elapsed+=dt;x.break=gap!==1||dm<0||dm*60>gap+59;if(!x.break)km+=hav(last,x);}
- else{x.break=false;elapsed=0;}x.t=elapsed;x.km=km;max=Math.max(max,x.speed);sum+=x.speed;counts[band(x.speed)]++;if(x.speed>=3){moving++;movingSum+=x.speed;}else stopped++;last=x;}
- return {km,elapsed,moving,stopped,max,avg:p.length?sum/p.length:0,movingAvg:moving?movingSum/moving:0,counts,missing:Math.max(0,slots-p.length)};
+ if(last){const gap=x.seq-last.seq,dm=x.absMinute-last.absMinute;const dt=x.off!=null?x.off+(x.skip||0):Math.max(gap,dm>=0?dm*60-59:0);elapsed+=dt;x.break=x.off!=null||gap!==1||dm<0||dm*60>gap+59;if(!x.break)km+=hav(last,x);}
+ else{x.break=false;elapsed=0;}if(x.off!=null){markers++;
+ if(run){run.seconds+=Math.max(0,x.off-1);run.off=true;}
+ else{run={p:last||x,seconds:x.off,off:true};events.push(run);}
+ }
+ if((x.break&&x.off==null)||x.speed!==0)run=null;
+ if(x.speed===0){if(!run){run={p:x,seconds:0,off:false};events.push(run);}run.seconds++;}
+ x.t=elapsed;x.km=km;max=Math.max(max,x.speed);sum+=x.speed;counts[band(x.speed)]++;if(x.speed>0){moving++;movingSum+=x.speed;}else stopped++;last=x;}
+ return {stops:events,km,elapsed,moving,stopped,max,avg:p.length?sum/p.length:0,movingAvg:moving?movingSum/moving:0,counts,missing:Math.max(0,slots-p.length-markers)};
 }
 function unpack(c){
- const points=[];let slots=0;
+ const points=[];let slots=0,off=null,at=0;
  for(let i=0;i<c.total;i++){const raw=c.data[i];if(typeof raw!=='string'){if(i<c.total-1)slots=(i+1)*300;continue;}
- const rows=raw?raw.split('|'):[];for(let j=0;j<Math.min(300,rows.length);j++){const seq=i*300+j+1;const p=point(rows[j],seq);if(p){const q=project(p.lat,p.lon);p.wx=q.x;p.wy=q.y;points.push(p);}}
+ const rows=raw?raw.split('|'):[];for(let j=0;j<Math.min(300,rows.length);j++){const seq=i*300+j+1;if(/^STOP:[0-9]+$/.test(rows[j])){off=Number(rows[j].slice(5));at=seq;continue;}
+ const p=point(rows[j],seq);if(p){if(off!==null){p.off=off;p.skip=seq-at-1;off=null;}const q=project(p.lat,p.lon);p.wx=q.x;p.wy=q.y;points.push(p);}}
  slots=i<c.total-1?(i+1)*300:Math.max(slots,i*300+rows.length);}
  return {points,slots};
 }
@@ -207,11 +244,11 @@ function acceptTrip(t){
  if(delta){const oldSeq=pts[selected]?.seq;const decoded=unpack(cache);pts=decoded.points;stat=durationStats(pts,decoded.slots,stamp(cache.stamp));selected=changed||wasLatest||follow?Math.max(0,pts.length-1):Math.max(0,pts.findIndex(p=>p.seq===oldSeq));}
  renderData(changed);
 }
-function renderData(newTrip=false){
+function renderData(newTrip=false){listStops();
  const d=cache&&stamp(cache.stamp), p=pts[selected],last=pts.at(-1),s=stat;
  set('rideDate',d?d.date+' · '+d.clock.slice(0,5):'No ride loaded');set('mapSub',pts.length?fmt(pts.length,0)+' points'+(partial?' · syncing older data':''):'Waiting for GPS data');
- if(s&&pts.length){if(!partial)totals.set(cache.key,describe(pts,s.km));metric('distance',fmt(s.km,2),'km');metric('maximum',fmt(s.max,0),'km/h');metric('duration',shortDuration(s.elapsed));metric('average',fmt(s.avg,0),'km/h');metric('count',fmt(pts.length,0));set('start',d?d.date+' '+d.clock:'—');set('end',last.clock);set('moving',duration(s.moving));set('stopped',duration(s.stopped));set('movingAvg',fmt(s.movingAvg,1)+' km/h');set('missing',fmt(s.missing,0)+(partial?' (syncing)':''));$('strip').replaceChildren(...s.counts.map((n,i)=>{const e=document.createElement('i');e.style.width=n/pts.length*100+'%';e.style.background=COLORS[i];return e;}));set('speedShare',s.counts.map((n,i)=>['Low','Medium','High'][i]+' '+Math.round(n/pts.length*100)+'%').join(' · '));}
- else{for(const id of ['distance','maximum','duration','average','count','start','end','moving','stopped','movingAvg','missing'])set(id,'—');$('strip').replaceChildren();set('speedShare','Speed distribution');}
+ if(s&&pts.length){if(!partial)totals.set(cache.key,describe(pts,s.km));metric('distance',fmt(s.km,2),'km');metric('maximum',fmt(s.max,0),'km/h');metric('duration',shortDuration(s.elapsed));metric('average',fmt(s.avg,0),'km/h');metric('count',fmt(pts.length,0));set('start',d?d.date+' '+d.clock:'—');set('end',last.clock);set('moving',duration(s.moving));set('stopped',duration(s.stopped));set('movingAvg',fmt(s.movingAvg,0)+' km/h');set('missing',fmt(s.missing,0)+(partial?' (syncing)':''));$('strip').replaceChildren();$('strip').style.background='linear-gradient(to right,'+Array.from({length:Math.min(200,pts.length)},(_,i)=>shade(pts[Math.floor(i*pts.length/Math.min(200,pts.length))].speed)).join(',')+')';set('speedShare','Speed over the ride · green through yellow to red');}
+ else{for(const id of ['distance','maximum','duration','average','count','start','end','moving','stopped','movingAvg','missing'])set(id,'—');$('strip').replaceChildren();$('strip').style.background='';set('speedShare','Speed distribution');}
  $('launch').disabled=pts.length<2||partial;for(const id of ['csv','gpx','openMap','play'])$(id).disabled=!pts.length;
  $('scrub').max=Math.max(0,pts.length-1);$('scrub').value=selected;
  renderStatus();renderSelection();
@@ -226,7 +263,7 @@ function renderSelection(){liveControls();
  if(!fresh&&live){readout(null);set('rk',stat?stat.km.toFixed(2):'—');}else readout(read);
  }else readout(read);set('speedLabel',anim?'Replay speed':demo?'Sample speed':view==='history'||(p&&selected!==pts.length-1)?'Recorded speed':fresh?'Live speed':'Last known speed');
  set('speed',read?fmt(read.speed,0):'—');set('speedHint',read?(fresh&&selected===pts.length-1?'Latest GPS fix · ': 'Recorded GPS · ')+read.clock+' IST':'Waiting for recorded fixes');set('rideBadge',demo?'DEMO':fresh&&selected===pts.length-1?'LIVE':view==='history'?'HISTORY':'GPS');set('selectedTime',p?p.clock+' · '+p.seq:'—');metric('satellites',read?String(read.sat):'—');
- $('gaugeFill').setAttribute('stroke-dasharray',read?Math.min(100,read.speed/120*100)+' 100':'0 100');$('gaugeFill').setAttribute('stroke',read?COLORS[band(read.speed)]:'#b9ed79');const loc=fresh?read:p;set('coords',loc?loc.lat.toFixed(6)+', '+loc.lon.toFixed(6):'—');
+ $('gaugeFill').setAttribute('stroke-dasharray',read?Math.min(100,read.speed/120*100)+' 100':'0 100');$('gaugeFill').setAttribute('stroke',read?shade(read.speed):'#b9ed79');const loc=fresh?read:p;set('coords',loc?loc.lat.toFixed(6)+', '+loc.lon.toFixed(6):'—');
  $('scrub').value=selected;set('sync',demo?'Demo':lastSync?Math.max(0,Math.floor((Date.now()-lastSync)/1000))+'s ago':'—');
  $('follow').classList.toggle('active',follow);
 }
@@ -256,8 +293,16 @@ function drawMap(){
  const lat=Math.atan(Math.sinh(Math.PI*(1-2*cy))),mpp=40075016.686*Math.cos(lat)/W(),target=mpp*80,mag=10**Math.floor(Math.log10(target)),m=[1,2,5].map(v=>v*mag).filter(v=>v<=target).at(-1)||mag;$('scale').style.width=Math.max(25,m/mpp)+'px';set('scale',m>=1000?fmt(m/1000,0)+' km':Math.round(m)+' m');
  if(!pts.length)return;ctx.lineJoin='round';ctx.lineCap='round';
  function seg(filter,color,width,dash=[]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();let prev=null;for(const p of pts){const q=screen(p,w,h);if(prev&&filter(p)&&Math.abs(q.x-prev.x)<W()/2){ctx.moveTo(prev.x,prev.y);ctx.lineTo(q.x,q.y);}prev=q;}ctx.stroke();ctx.setLineDash([]);}
- seg(p=>!p.break,'#fff',8);for(let i=0;i<3;i++)seg(p=>!p.break&&band(p.speed)===i,COLORS[i],5);seg(p=>p.break,'#78888a',2,[5,6]);
+ seg(p=>!p.break,'#fff',8);ctx.lineWidth=5;
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b.break)continue;
+ const q=screen(a,w,h),u=screen(b,w,h);
+ if(Math.min(q.x,u.x)>w+5||Math.max(q.x,u.x)<-5||Math.min(q.y,u.y)>h+5||Math.max(q.y,u.y)<-5||Math.abs(q.x-u.x)>W()/2)continue;
+ ctx.strokeStyle=paint(ctx,a.speed,b.speed,q.x,q.y,u.x,u.y);ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(u.x,u.y);ctx.stroke();}
+ seg(p=>p.break&&p.off==null,'#78888a',2,[5,6]);
  function marker(p,color,label,left){const q=screen(p,w,h);ctx.fillStyle=color;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.font='bold 10px sans-serif';let tw=ctx.measureText(label).width+12;let x=q.x+(left?-tw-10:10);ctx.fillStyle='#1c3030';ctx.fillRect(x,q.y-10,tw,20);ctx.fillStyle='#fff';ctx.fillText(label,x+6,q.y+3);}
+ ctx.save();ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+ stops.forEach((z,i)=>{const q=screen(z.p,w,h);if(q.x<-15||q.y<-15||q.x>w+15||q.y>h+15)return;
+ ctx.beginPath();ctx.arc(q.x,q.y,12,0,Math.PI*2);ctx.fillStyle=z.off?'#6536a7':'#15467e';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.fillText(String(i+1),q.x,q.y+4);});ctx.restore();
  marker(pts[0],'#13884f','START',true);const last=pts.at(-1);if(pts.length>1)marker(last,'#172a32',isLive()&&cache?.key===live?.key?'LIVE':'LAST',false);
  if(anim||replay&&pts[selected]||(pts[selected]&&selected!==pts.length-1)){const q=screen(anim||pts[selected],w,h);ctx.fillStyle=replay?'#1671ea':'#152a35';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();}
 }
@@ -270,9 +315,10 @@ map.addEventListener('wheel',e=>{e.preventDefault();manual();const r=map.getBoun
 const fingers=new Map();let pinchBase=0,dragged=false;
 map.addEventListener('pointerdown',e=>{if(!pts.length)return;map.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1){dragged=false;pinched=false;}if(fingers.size===2){const a=[...fingers.values()];pinched=true;pinchBase=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);dragged=true;}});
 map.addEventListener('pointermove',e=>{const prev=fingers.get(e.pointerId);if(!prev)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1){const dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(replay&&pinched)return;if(Math.abs(dx)+Math.abs(dy)>2||dragged){if(replay&&playing)pauseMovie();manual();dragged=true;cx-=dx/W();cy-=dy/W();normalize();schedule();}}else if(fingers.size===2){const a=[...fingers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),r=map.getBoundingClientRect();if(pinchBase&&Math.abs(Math.log2(dist/pinchBase))>.45){manual();changeZoom(dist>pinchBase?1:-1,(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top);pinchBase=dist;}}});
-function release(e){if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);if(e.type==='pointerup'&&!dragged&&!fingers.size&&pts.length){const {w,h}=size(map),r=map.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,min=22**2;for(let i=0;i<pts.length;i++){const q=screen(pts[i],w,h),d=(q.x-x)**2+(q.y-y)**2;if(d<min){best=i;min=d;}}if(best>=0){stopPlay();selectPoint(best,replay)};}}
+function release(e){if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);if(e.type==='pointerup'&&!dragged&&!fingers.size&&pts.length){const {w,h}=size(map),r=map.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=hitStop(x,y,w,h);showStop(hit);if(hit>=0)return;let best=-1,min=22**2;for(let i=0;i<pts.length;i++){const q=screen(pts[i],w,h),d=(q.x-x)**2+(q.y-y)**2;if(d<min){best=i;min=d;}}if(best>=0){stopPlay();selectPoint(best,replay)};}}
+map.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||fingers.size)return;const r=map.getBoundingClientRect();showStop(hitStop(e.clientX-r.left,e.clientY-r.top,r.width,r.height));});
 map.addEventListener('pointerup',release);map.addEventListener('pointercancel',release);
-let chartCache=null;function drawChart(){if($('dash').hidden)return;const{w,h}=size(chart);cc.clearRect(0,0,w,h);const l=30,r=9,t=8,b=21,cw=w-l-r,ch=h-t-b;if(cw<=0)return;let mx=Math.max(60,stat?.max||0);mx=Math.ceil(mx/20)*20;const first=pts[0]?.seq||1,last=pts.at(-1)?.seq||first+1,span=Math.max(1,last-first),x=p=>l+(p.seq-first)/span*cw,y=p=>t+ch*(1-p.speed/mx);if(replay&&chartCache&&chartCache.w===w&&chartCache.h===h){cc.drawImage(chartCache.c,0,0,w,h);}else{cc.font='10px sans-serif';cc.fillStyle='#96a9a8';cc.strokeStyle='#364646';cc.lineWidth=1;for(let i=0;i<=3;i++){const yy=t+ch*i/3;cc.beginPath();cc.moveTo(l,yy);cc.lineTo(w-r,yy);cc.stroke();cc.fillText(Math.round(mx*(1-i/3)),2,yy+3);}if(!pts.length)return;cc.lineWidth=1.5;for(let k=0;k<3;k++){cc.strokeStyle=COLORS[k];cc.beginPath();for(let i=1;i<pts.length;i++){const p=pts[i];if(!p.break&&band(p.speed)===k){cc.moveTo(x(pts[i-1]),y(pts[i-1]));cc.lineTo(x(p),y(p));}}cc.stroke();}if(replay){const c=document.createElement('canvas');c.width=chart.width;c.height=chart.height;c.getContext('2d').drawImage(chart,0,0);chartCache={c,w,h};}}const p=anim||pts[selected];if(p){cc.strokeStyle='#e2e8e0';cc.beginPath();cc.moveTo(x(p),t);cc.lineTo(x(p),h-b);cc.stroke();cc.fillStyle='#e2e8e0';cc.beginPath();cc.arc(x(p),y(p),3.5,0,Math.PI*2);cc.fill();}cc.fillStyle='#96a9a8';cc.fillText(pts[0].clock,l,h-4);cc.fillText(pts.at(-1).clock,w-r-cc.measureText(pts.at(-1).clock).width,h-4);}
+let chartCache=null;function drawChart(){if($('dash').hidden)return;const{w,h}=size(chart);cc.clearRect(0,0,w,h);const l=30,r=9,t=8,b=21,cw=w-l-r,ch=h-t-b;if(cw<=0)return;let mx=Math.max(60,stat?.max||0);mx=Math.ceil(mx/20)*20;const first=pts[0]?.seq||1,last=pts.at(-1)?.seq||first+1,span=Math.max(1,last-first),x=p=>l+(p.seq-first)/span*cw,y=p=>t+ch*(1-p.speed/mx);if(replay&&chartCache&&chartCache.w===w&&chartCache.h===h){cc.drawImage(chartCache.c,0,0,w,h);}else{cc.font='10px sans-serif';cc.fillStyle='#96a9a8';cc.strokeStyle='#364646';cc.lineWidth=1;for(let i=0;i<=3;i++){const yy=t+ch*i/3;cc.beginPath();cc.moveTo(l,yy);cc.lineTo(w-r,yy);cc.stroke();cc.fillText(Math.round(mx*(1-i/3)),2,yy+3);}if(!pts.length)return;cc.lineWidth=1.5;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b.break)continue;cc.strokeStyle=paint(cc,a.speed,b.speed,x(a),y(a),x(b),y(b));cc.beginPath();cc.moveTo(x(a),y(a));cc.lineTo(x(b),y(b));cc.stroke();}if(replay){const c=document.createElement('canvas');c.width=chart.width;c.height=chart.height;c.getContext('2d').drawImage(chart,0,0);chartCache={c,w,h};}}const p=anim||pts[selected];if(p){cc.strokeStyle='#e2e8e0';cc.beginPath();cc.moveTo(x(p),t);cc.lineTo(x(p),h-b);cc.stroke();cc.fillStyle='#e2e8e0';cc.beginPath();cc.arc(x(p),y(p),3.5,0,Math.PI*2);cc.fill();}cc.fillStyle='#96a9a8';cc.fillText(pts[0].clock,l,h-4);cc.fillText(pts.at(-1).clock,w-r-cc.measureText(pts.at(-1).clock).width,h-4);}
 function selectPoint(n,recenter=true){if(!pts.length)return;manual();selected=Math.max(0,Math.min(pts.length-1,n));if(replay){position=pts[selected].t;set('movieTime','Paused · '+pts[selected].clock);}if(recenter)centerOn(pts[selected]);renderSelection();drawChart();schedule();}
 function stopPlay(){cancelAnimationFrame(raf);anim=null;playing=null;set('play','▶ Play');}
 $('scrub').oninput=e=>{stopPlay();selectPoint(+e.target.value);};$('latestPoint').onclick=()=>{stopPlay();selectPoint(pts.length-1);};
@@ -329,7 +375,7 @@ function startMovie(){
  anim=sample(selected,position);centerOn(anim);
  readout(anim);$('scrub').value=selected;
  set('coords',anim.lat.toFixed(6)+', '+anim.lon.toFixed(6));
- set('movieTime',b?.break?'GPS gap':a.clock+' IST · '+Math.round(anim.speed)+' km/h');
+ set('movieTime',b?.break?(b.off!=null?'Stop ≈ '+duration(b.off):'GPS gap'):a.clock+' IST · '+Math.round(anim.speed)+' km/h');
  drawChart();
  if(!b){pauseMovie();set('movieTime','Ride complete');return;}
  raf=requestAnimationFrame(tick);
@@ -351,7 +397,7 @@ function renderTripList(){
 
  const q=$('search').value.trim().toLowerCase(),sorted=index.slice().sort((a,b)=>chrono(b.stamp)-chrono(a.stamp));const root=$('tripList');root.replaceChildren();let lastDay='',group=null,n=0;
  for(const t of sorted){const d=stamp(t.stamp);if(!d||d.date!==day)continue;ordinal++;if(!(d.date+' '+d.clock+' '+t.stamp).toLowerCase().includes(q))continue;n++;if(d.date!==lastDay){lastDay=d.date;const h=document.createElement('div');h.className='day-label';h.textContent=d.date;root.append(h);group=document.createElement('div');group.className='card trip-group';root.append(group);}
- const b=document.createElement('button');b.className='trip-row';const ic=document.createElement('span');ic.className='trip-icon';ic.textContent='↗';const txt=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('span');name.textContent='Trip '+String(dayCount-ordinal+1)+' · '+d.clock.slice(0,5);sub.className='sub';sub.textContent=d.clock+' IST'+(isLive()&&t.key===live.key?' · Live':'');txt.append(name,sub);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';const km=document.createElement('span');km.className='km';const v=totals.get(t.key);const ongoing=isLive()&&live.key===t.key;
+ const b=document.createElement('button');b.className='trip-row';const ic=document.createElement('span');ic.className='trip-icon';ic.textContent='↗';const txt=document.createElement('span'),name=document.createElement('b'),sub=document.createElement('span');name.textContent='Trip '+String(dayCount-ordinal+1)+' · '+d.clock.slice(0,5);sub.className='sub';sub.textContent=d.clock+' IST'+(isLive()&&t.key===live.key?' · Live':'');txt.append(name,sub);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='›';const km=document.createElement('span');km.className='km';const v=totals.get(t.key);const ongoing=isLive()&&live.key===(t.last||t.key);
  name.textContent=v?.title||('Trip '+String(dayCount-ordinal+1));
  sub.textContent=d.clock.slice(0,5)+' – '+(ongoing?'Live':v?.end||'…')+' IST';
  if(v?.cross){const z=document.createElement('span');z.className='sub';z.textContent=v.cross;txt.append(z);}
@@ -361,7 +407,7 @@ function renderTripList(){
 function nextSummary(){
  if(view!=='trips')return null;
  const candidates=index.filter(t=>stamp(t.stamp).date===day).reverse();
- return candidates.find(t=>!totals.has(t.key))||candidates.find(t=>Date.now()-totals.get(t.key).at>(t.key===live?.key?4000:180000))||null;
+ return candidates.find(t=>!totals.has(t.key))||candidates.find(t=>Date.now()-totals.get(t.key).at>((t.last||t.key)===live?.key?4000:180000))||null;
 }
 function interrupt(){generation++;clearTimeout(timer);if(request){request.abort();request=null;}}
 function switchView(v,key){watch=false;autoOpen=false;summary=null;stopPlay();view=v;target=v==='history'?key:v==='live'?'latest':'none';$('dash').hidden=!(v==='live'||v==='history');$('backbar').hidden=v!=='history';$('trips').hidden=v!=='trips';$('settings').hidden=v!=='settings';for(const [id,active] of [['navLive',v==='live'],['navTrips',v==='trips'||v==='history'],['navSettings',v==='settings']])$(id).classList.toggle('active',active);
@@ -376,7 +422,7 @@ async function poll(){
  const gen=generation,began=Date.now(),ctrl=new AbortController();request=ctrl;const wantIndex=view!=='live'&&(!lastIndex||Date.now()-lastIndex>45000);const item=nextSummary();
  if(item&&summary?.key!==item.key)summary={key:item.key,hashes:[],data:[]};
  const known=item?summary:cache;
- const body=new URLSearchParams({action:'dashboard',readKey:account.key,trip:item?.key||target,list:wantIndex?'1':'0',knownTrip:known?.key||'',known:JSON.stringify(known?.hashes||[])});
+ const body=new URLSearchParams({action:'dashboard',readKey:account.key,rides:'1',trip:item?.key||target,list:wantIndex?'1':'0',knownTrip:known?.key||'',known:JSON.stringify(known?.hashes||[])});
  const timeout=setTimeout(()=>ctrl.abort(),18000);let next=pollRate*1000;
  try{
  const res=await fetch(account.url,{method:'POST',body,credentials:'omit',redirect:'follow',signal:ctrl.signal,referrerPolicy:'no-referrer'});
