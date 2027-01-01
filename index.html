@@ -61,7 +61,7 @@
 <div class="detail-grid">
 <div class="card chart-card"><div class="section-title"><h2>Speed timeline</h2><span class="sub" id="selectedTime">—</span></div><canvas id="chart" aria-label="Speed graph"></canvas><input id="scrub" type="range" min="0" max="0" value="0" aria-label="Select recorded point"><div class="play-row"><button id="play" class="small" disabled>▶ Play</button><select id="rate" aria-label="Replay speed" style="width:auto;font-size:14px;min-height:37px;padding:6px"><option value="1" selected>1×</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select><button id="latestPoint" class="small">Latest point</button></div><div class="strip" id="strip"></div><p class="hint" id="speedShare">Speed distribution</p></div>
 <div class="card details-card"><div class="section-title"><h2>Ride details</h2><span class="sub">IST</span></div><div class="data-list">
-<div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>At 0 km/h*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><h3 id="stopTitle"></h3><div id="stopRows"></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. Zero speed counts one second per sample. Purple markers estimate power gaps from recorded fixes. Blue markers show zero speed. Restart gaps are skipped during playback.</p></div>
+<div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>At 0 km/h*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><h3 id="stopTitle"></h3><div id="stopRows"></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. Stops within 50 m count once until you leave. Duration sums stopped samples and estimated restart gaps. After 3 hours the final parked location becomes END. Purple markers estimate power gaps from recorded fixes. Blue markers show zero speed. Restart gaps are skipped during playback.</p></div>
 </div>
 </section>
 <section id="trips" class="view" hidden><div id="dates"></div><div class="trip-heading"><h2>Trip history</h2><button class="small" id="reload">Refresh</button></div><input id="search" class="search" placeholder="Search date or time" type="search" autocomplete="off"><div class="sub" id="tripCount">No trips loaded</div><div id="tripList"></div></section>
@@ -139,11 +139,11 @@ function paint(g,a,b,x,y,u,v){
  grad.addColorStop(1,shade(b));return grad;
 }
 $('speedRamp').style.background='linear-gradient(to right,'+Array.from({length:40},(_,i)=>shade(i*3)+' '+(i*2.5)+'% '+((i+1)*2.5)+'%').join(',')+')';
-function stopInfo(i){const z=stops[i];return z?'Stop '+(i+1)+' · '+z.p.clock+' · '+(z.off?'Restart stop ≈ ':'0 km/h · ')+duration(z.seconds):'';}
+function stopInfo(i){const z=stops[i];return z?'Stop '+(i+1)+' · '+z.p.clock+' · '+(z.off?'Parked ≈ ':'Stopped · ')+duration(z.seconds):'';}
 function showStop(i){picked=i;set('tip',stopInfo(i));$('tip').hidden=i<0;}
 function hitStop(x,y,w,h){let hit=-1,d=19;stops.forEach((z,i)=>{const q=screen(z.p,w,h),v=Math.hypot(q.x-x,q.y-y);if(v<d){d=v;hit=i;}});return hit;}
-function listStops(){
- stops=stat?.stops||[];showStop(-1);
+let wasEnded=false;function listStops(){wasEnded=rideEnded();
+ stops=(stat?.stops||[]).filter(z=>!(z===stat.tail&&rideEnded()));showStop(-1);
  set('stopTitle',stops.length+' stops · '+duration(stops.reduce((n,z)=>n+z.seconds,0)));
  $('stopRows').replaceChildren(...stops.map((z,i)=>{const b=document.createElement('button');b.textContent=stopInfo(i);b.onclick=()=>{if(replay)pauseMovie();manual();zoom=17;centerOn(z.p);showStop(i);map.scrollIntoView({block:'center'});};return b;}));
 }
@@ -210,20 +210,43 @@ async function pulse(){
  mergeFresh();renderStatus();renderSelection();schedule();
  }catch{}finally{clearTimeout(timeout);pulseBusy=false;}
 }
-setInterval(pulse,500);
+setInterval(pulse,500);setInterval(()=>{if(!document.hidden&&!replay&&pts.length&&rideEnded()!==wasEnded){listStops();schedule();}},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulseAt=0;pulse();}});
 function durationStats(p,slots,date){
- let events=[],run=null,markers=0;let last=null,day=0,km=0,moving=0,stopped=0,max=0,sum=0,movingSum=0,counts=[0,0,0],elapsed=0;
- for(const x of p){if(last&&x.minute<last.minute-720)day++;x.absMinute=x.minute+day*1440;
- if(last){const gap=x.seq-last.seq,dm=x.absMinute-last.absMinute;const dt=x.off!=null?x.off+(x.skip||0):Math.max(gap,dm>=0?dm*60-59:0);elapsed+=dt;x.break=x.off!=null||gap!==1||dm<0||dm*60>gap+59;if(!x.break)km+=hav(last,x);}
- else{x.break=false;elapsed=0;}if(x.off!=null){markers++;
- if(run){run.seconds+=Math.max(0,x.off-1);run.off=true;}
- else{run={p:last||x,seconds:x.off,off:true};events.push(run);}
+ let events=[],run=null,markers=0,last=null,day=0,km=0,moving=0,stopped=0,max=0,sum=0,movingSum=0,counts=[0,0,0],elapsed=0;
+ function begin(q){
+  const home=places.find(z=>z.name.trim().toLowerCase()==='home'&&hav(q,z)<=.05);
+  run={p:q,anchor:home||q,seconds:0,off:false,since:q.t||0};
+  events.push(run);
  }
- if((x.break&&x.off==null)||x.speed!==0)run=null;
- if(x.speed===0){if(!run){run={p:x,seconds:0,off:false};events.push(run);}run.seconds++;}
- x.t=elapsed;x.km=km;max=Math.max(max,x.speed);sum+=x.speed;counts[band(x.speed)]++;if(x.speed>0){moving++;movingSum+=x.speed;}else stopped++;last=x;}
- return {stops:events,km,elapsed,moving,stopped,max,avg:p.length?sum/p.length:0,movingAvg:moving?movingSum/moving:0,counts,missing:Math.max(0,slots-p.length-markers)};
+ for(const x of p){
+  if(last&&x.minute<last.minute-720)day++;x.absMinute=x.minute+day*1440;
+  x.break=false;
+  if(last){
+   const gap=x.seq-last.seq,dm=x.absMinute-last.absMinute;
+   const dt=x.off!=null?x.off+(x.skip||0):Math.max(gap,dm>=0?dm*60-59:0);
+   elapsed+=dt;x.break=x.off!=null||gap!==1||dm<0||dm*60>gap+59;
+   if(!x.break)km+=hav(last,x);
+  }
+  x.t=elapsed;x.km=km;
+  if(x.off!=null){
+   markers++;
+   if(last){if(!run)begin(last);run.seconds+=Math.max(0,x.off-(last.speed===0?1:0));run.off=true;}
+  }
+  if(run&&hav(run.anchor,x)>.05)run=null;
+  if(x.speed===0){if(!run)begin(x);run.seconds++;stopped++;}
+  else{moving++;movingSum+=x.speed;}
+  max=Math.max(max,x.speed);sum+=x.speed;counts[band(x.speed)]++;last=x;
+ }
+ return {stops:events,tail:run,km,elapsed,moving,stopped,max,avg:p.length?sum/p.length:0,movingAvg:moving?movingSum/moving:0,counts,missing:Math.max(0,slots-p.length-markers)};
+}
+function rideEnded(){
+ if(!cache||!pts.length||partial)return false;
+ const d=stamp(cache.stamp);if(!d)return false;
+ const q=pts.at(-1),est=d.epoch+1000*(q.t+pts[0].seq-1);
+ const minute=q.minute*60000,lo=minute+86400000*Math.round((est-minute)/86400000);
+ const age=(serverNow()+19800000-Math.max(est,lo))/1000;
+ return age+(stat?.tail?q.t-stat.tail.since:0)>=10800;
 }
 function unpack(c){
  const points=[];let slots=0,off=null,at=0;
@@ -303,7 +326,7 @@ function drawMap(){
  ctx.save();ctx.font='bold 11px sans-serif';ctx.textAlign='center';
  stops.forEach((z,i)=>{const q=screen(z.p,w,h);if(q.x<-15||q.y<-15||q.x>w+15||q.y>h+15)return;
  ctx.beginPath();ctx.arc(q.x,q.y,12,0,Math.PI*2);ctx.fillStyle=z.off?'#6536a7':'#15467e';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.fillText(String(i+1),q.x,q.y+4);});ctx.restore();
- marker(pts[0],'#13884f','START',true);const last=pts.at(-1);if(pts.length>1)marker(last,'#172a32',isLive()&&cache?.key===live?.key?'LIVE':'LAST',false);
+ marker(pts[0],'#13884f','START',true);const last=pts.at(-1);if(pts.length>1||rideEnded())marker(last,'#172a32',rideEnded()?'END':isLive()&&cache?.key===live?.key?'LIVE':'LAST',false);
  if(anim||replay&&pts[selected]||(pts[selected]&&selected!==pts.length-1)){const q=screen(anim||pts[selected],w,h);ctx.fillStyle=replay?'#1671ea':'#152a35';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(q.x,q.y,7,0,Math.PI*2);ctx.fill();ctx.stroke();}
 }
 function changeZoom(delta,x,y){const{w,h}=size(map),old=W();zoom=Math.max(2,Math.min(19,zoom+delta));if(replay&&playing){centerOn(anim||pts[selected]);return;}cx+=(x-w/2)/old-(x-w/2)/W();cy+=(y-h/2)/old-(y-h/2)/W();normalize();schedule();}
