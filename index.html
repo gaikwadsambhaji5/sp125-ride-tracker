@@ -61,12 +61,12 @@
 <div class="detail-grid">
 <div class="card chart-card"><div class="section-title"><h2>Speed timeline</h2><span class="sub" id="selectedTime">—</span></div><canvas id="chart" aria-label="Speed graph"></canvas><input id="scrub" type="range" min="0" max="0" value="0" aria-label="Select recorded point"><div class="play-row"><button id="play" class="small" disabled>▶ Play</button><select id="rate" aria-label="Replay speed" style="width:auto;font-size:14px;min-height:37px;padding:6px"><option value="1" selected>1×</option><option value="5">5×</option><option value="20">20×</option><option value="60">60×</option></select><button id="latestPoint" class="small">Latest point</button></div><div class="strip" id="strip"></div><p class="hint" id="speedShare">Speed distribution</p></div>
 <div class="card details-card"><div class="section-title"><h2>Ride details</h2><span class="sub">IST</span></div><div class="data-list">
-<div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>At 0 km/h*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><h3 id="stopTitle"></h3><div id="stopRows"></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. Stops within 50 m count once until you leave. Duration sums stopped samples and estimated restart gaps. After 3 hours the final parked location becomes END. Purple markers estimate power gaps from recorded fixes. Blue markers show zero speed. Restart gaps are skipped during playback.</p></div>
+<div class="data-row"><span>Trip start</span><b id="start">—</b></div><div class="data-row"><span>Last GPS time</span><b id="end">—</b></div><div class="data-row"><span>Moving time*</span><b id="moving">—</b></div><div class="data-row"><span>Qualified zero time*</span><b id="stopped">—</b></div><div class="data-row"><span>Moving average</span><b id="movingAvg">—</b></div><div class="data-row"><span>Missing samples</span><b id="missing">—</b></div><div class="data-row"><span>Selected location</span><b id="coords">—</b></div><div class="data-row"><span>Last server sync</span><b id="sync">—</b></div></div><h3 id="stopTitle"></h3><div id="stopRows"></div><div class="actions"><button id="csv" disabled>Export CSV</button><button id="gpx" disabled>Export GPX</button></div><p class="hint">*Estimated from one-second GPS slots and recorded minute. Distance excludes missing segments and may include GPS drift. Stops need more than 10 consecutive seconds at zero. Within 100 m they count once. Stops within 100 m of Home are excluded. Duration sums stopped samples and estimated restart gaps. After 3 hours the final parked location becomes END. Purple markers estimate power gaps from recorded fixes. Blue markers show zero speed. Restart gaps are skipped during playback.</p></div>
 </div>
 </section>
 <section id="trips" class="view" hidden><div id="dates"></div><div class="trip-heading"><h2>Trip history</h2><button class="small" id="reload">Refresh</button></div><input id="search" class="search" placeholder="Search date or time" type="search" autocomplete="off"><div class="sub" id="tripCount">No trips loaded</div><div id="tripList"></div></section>
 <section id="settings" class="view" hidden><div class="trip-heading"><h2>Settings</h2></div><div class="card form-card"><h2>Tracker connection</h2><p class="hint">Enter the deployment URL of your Google Apps Script and the separate dashboard read key. Your firmware write token is not needed.</p><label class="field" for="endpoint">Apps Script web app URL</label><input id="endpoint" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" spellcheck="false"><label class="field" for="readKey">Dashboard read key</label><input id="readKey" type="password" placeholder="Paste your read-only key" autocapitalize="off" autocomplete="off" spellcheck="false"><label class="check"><input id="remember" type="checkbox">Remember connection on this device. Only enable on your own phone or computer.</label><button class="wide primary" id="save">Connect tracker</button><button class="wide ghost" id="disconnect">Disconnect & forget credentials</button><p class="hint" id="connectionMsg" role="status">Not connected.</p></div>
-<div class="card form-card"><div id="places"><h2>Saved places</h2><p class="hint">Stored on this device. Import your private JSON file or add a place below. Tap a saved place to edit it.</p><label>Import places<input type="file" id="importPlaces" accept=".json,application/json"></label><div id="saved"></div><form id="placeForm"><label>Place name<input id="pname" required maxlength="36" placeholder="Home"></label><label>Latitude<input id="plat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="plon" type="number" step="any" min="-180" max="180" required></label><label>Radius in metres<input id="prad" type="number" min="1" max="100000" value="300" required></label><div class="actions"><button class="primary" id="placeSave">Add place</button><button type="button" id="newPlace">Clear</button><button type="button" id="delPlace" hidden>Delete</button></div></form><p class="hint" role="status" id="placeMsg"></p></div></div><div class="card form-card"><h2>Map &amp; refresh</h2><label class="field" for="pollRate">Foreground update interval</label><select id="pollRate"><option value="4">4 seconds · live</option><option value="8">8 seconds</option><option value="15">15 seconds · lower data use</option><option value="30">30 seconds</option></select><label class="switch-row"><span>OpenStreetMap street map</span><input id="roads" type="checkbox" checked></label><p class="hint">Road tiles require internet and a hosted HTTPS page. The route remains visible if map tiles are unavailable. Map requests reveal the viewed area to OpenStreetMap. No GPS data is sent to GitHub by this app.</p><button class="wide ghost" id="demo">Preview sample ride</button></div><div class="card form-card"><h2>About live tracking</h2><p class="hint">Live means the server recently received a V4 GPS fix with a current recorded minute. If the bike or hotspot is off, the last known location remains visible. iOS may suspend background updates; reopen the app for fresh data. SD backfill appears as the tracker uploads it.</p><p class="hint">SP125 Ride Tracker · V4 dashboard</p></div></section>
+<div class="card form-card"><div id="places"><h2>Saved places</h2><p class="hint">Name your home location Home to suppress stops within 100 m. The radius you enter below is for ride names.</p><p class="hint">Stored on this device. Import your private JSON file or add a place below. Tap a saved place to edit it.</p><label>Import places<input type="file" id="importPlaces" accept=".json,application/json"></label><div id="saved"></div><form id="placeForm"><label>Place name<input id="pname" required maxlength="36" placeholder="Home"></label><label>Latitude<input id="plat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="plon" type="number" step="any" min="-180" max="180" required></label><label>Radius in metres<input id="prad" type="number" min="1" max="100000" value="300" required></label><div class="actions"><button class="primary" id="placeSave">Add place</button><button type="button" id="newPlace">Clear</button><button type="button" id="delPlace" hidden>Delete</button></div></form><p class="hint" role="status" id="placeMsg"></p></div></div><div class="card form-card"><h2>Map &amp; refresh</h2><label class="field" for="pollRate">Foreground update interval</label><select id="pollRate"><option value="4">4 seconds · live</option><option value="8">8 seconds</option><option value="15">15 seconds · lower data use</option><option value="30">30 seconds</option></select><label class="switch-row"><span>OpenStreetMap street map</span><input id="roads" type="checkbox" checked></label><p class="hint">Road tiles require internet and a hosted HTTPS page. The route remains visible if map tiles are unavailable. Map requests reveal the viewed area to OpenStreetMap. No GPS data is sent to GitHub by this app.</p><button class="wide ghost" id="demo">Preview sample ride</button></div><div class="card form-card"><h2>About live tracking</h2><p class="hint">Live means the server recently received a V4 GPS fix with a current recorded minute. If the bike or hotspot is off, the last known location remains visible. iOS may suspend background updates; reopen the app for fresh data. SD backfill appears as the tracker uploads it.</p><p class="hint">SP125 Ride Tracker · V4 dashboard</p></div></section>
 </main>
 <nav class="nav"><div class="nav-inner"><button id="navLive" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>Live</button><button id="navTrips"><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>Trips</button><button id="navSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 2-1 3-2 1-3-.5-2 3 2 2v3l-2 2 2 3 3-.5 2 1 1 3h4l1-3 2-1 3 .5 2-3-2-2v-3l2-2-2-3-3 .5-2-1-1-3z"/></svg>Settings</button></div></nav>
 <dialog id="movie" aria-label="Trip animation"><div id="stage"><div class="movieHead"><b>Trip replay</b><span id="movieTime"></span><button id="exitMovie" aria-label="Close animation">×</button></div></div></dialog><script>
@@ -101,7 +101,7 @@ function showPlaces(){
 function savePlaces(list){
  if(!list.every(validPlace)||new Set(list.map(z=>z.name.trim().toLowerCase())).size!==list.length){set('placeMsg','Check coordinates, radius and unique names.');return;}
  try{localStorage.setItem(placeKey,JSON.stringify(list));}catch{set('placeMsg','Storage unavailable. Allow site storage to save places.');return;}
- places=list;totals.clear();summary=null;showPlaces();editPlace(-1);set('placeMsg','Saved on this device. Trip labels will refresh.');
+ places=list;if(cache&&pts.length){stat=durationStats(pts,unpack(cache).slots,stamp(cache.stamp));}totals.clear();summary=null;showPlaces();editPlace(-1);set('placeMsg','Saved on this device. Trip labels will refresh.');
 }
 $('placeForm').onsubmit=e=>{e.preventDefault();const a=places.slice();a[editing<0?a.length:editing]={name:$('pname').value.trim(),lat:+$('plat').value,lon:+$('plon').value,radius:+$('prad').value};savePlaces(a);};
 $('newPlace').onclick=()=>editPlace(-1);
@@ -210,10 +210,12 @@ setInterval(pulse,500);setInterval(()=>{if(!document.hidden&&!replay&&pts.length
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pulseAt=0;pulse();}});
 function durationStats(p,slots,date){
  let events=[],run=null,markers=0,last=null,day=0,km=0,moving=0,stopped=0,max=0,sum=0,movingSum=0,counts=[0,0,0],elapsed=0;
- function begin(q){
-  const home=places.find(z=>z.name.trim().toLowerCase()==='home'&&hav(q,z)<=.05);
-  run={p:q,anchor:home||q,seconds:0,off:false,since:q.t||0};
-  events.push(run);
+ const home=places.find(z=>z.name.trim().toLowerCase()==='home');
+ const atHome=q=>home&&hav(q,home)<=0.100;
+ let zero=null,park=null;
+ function addStop(q,n,off){
+  if(!run){run={p:q,anchor:q,seconds:0,off:false,since:q.t};events.push(run);}
+  run.seconds+=n;run.off=run.off||off;
  }
  for(const x of p){
   if(last&&x.minute<last.minute-720)day++;x.absMinute=x.minute+day*1440;
@@ -227,14 +229,28 @@ function durationStats(p,slots,date){
   x.t=elapsed;x.km=km;
   if(x.off!=null){
    markers++;
-   if(last){if(!run)begin(last);run.seconds+=Math.max(0,x.off-(last.speed===0?1:0));run.off=true;}
+   if(last&&!atHome(last)&&x.off>10){
+    const overlap=zero&&zero.qualified?1:0;
+    addStop(last,Math.max(0,x.off-overlap),true);
+   }
+   if(!park&&last)park=last;
   }
-  if(run&&hav(run.anchor,x)>.05)run=null;
-  if(x.speed===0){if(!run)begin(x);run.seconds++;stopped++;}
-  else{moving++;movingSum+=x.speed;}
+  if(park&&hav(park,x)>.100)park=null;
+  if(run&&hav(run.anchor,x)>.100)run=null;
+  if(x.break||x.speed!==0||atHome(x)||(zero&&hav(zero.first,x)>.100))zero=null;
+  if(x.speed===0){
+   if(!park)park=x;
+   if(!atHome(x)){
+    if(!zero)zero={first:x,count:0,qualified:false};
+    zero.count++;
+    if(!zero.qualified&&zero.count>10){
+     addStop(zero.first,zero.count,false);stopped+=zero.count;zero.qualified=true;
+    }else if(zero.qualified){addStop(x,1,false);stopped++;}
+   }
+  }else{moving++;movingSum+=x.speed;}
   max=Math.max(max,x.speed);sum+=x.speed;counts[band(x.speed)]++;last=x;
  }
- return {stops:events,tail:run,km,elapsed,moving,stopped,max,avg:p.length?sum/p.length:0,movingAvg:moving?movingSum/moving:0,counts,missing:Math.max(0,slots-p.length-markers)};
+ return {stops:events,tail:run,parkSince:park?.t,km,elapsed,moving,stopped,max,avg:p.length?sum/p.length:0,movingAvg:moving?movingSum/moving:0,counts,missing:Math.max(0,slots-p.length-markers)};
 }
 function rideEnded(){
  if(!cache||!pts.length||partial)return false;
@@ -242,7 +258,7 @@ function rideEnded(){
  const q=pts.at(-1),est=d.epoch+1000*(q.t+pts[0].seq-1);
  const minute=q.minute*60000,lo=minute+86400000*Math.round((est-minute)/86400000);
  const age=(serverNow()+19800000-Math.max(est,lo))/1000;
- return age+(stat?.tail?q.t-stat.tail.since:0)>=10800;
+ return age+(stat?.parkSince!=null?q.t-stat.parkSince:0)>=10800;
 }
 function unpack(c){
  const points=[];let slots=0,off=null,at=0;
